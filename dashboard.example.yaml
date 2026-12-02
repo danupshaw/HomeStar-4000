@@ -1,4 +1,6 @@
 title: The Home Channel
+swipe_nav:
+  enable: false
 views:
 - title: HomeStar
   path: home
@@ -44,6 +46,8 @@ views:
     fans: &id004
     - name: Living room fan
       entity: fan.living_room
+    cameras: []
+    media_players: []
 - title: Settings
   path: settings
   icon: mdi:cog
@@ -77,3 +81,11 @@ views:
     light_groups: *id002
     light_rooms: *id003
     fans: *id004
+    cameras: []
+    media_players: []
+- title: Sports
+  path: sports-settings
+  icon: mdi:scoreboard-outline
+  type: panel
+  cards:
+  - type: custom:homestar-4000-sports-settings
