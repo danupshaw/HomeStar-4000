@@ -1,0 +1,79 @@
+title: The Home Channel
+views:
+- title: HomeStar
+  path: home
+  icon: mdi:television-classic
+  type: panel
+  cards:
+  - type: custom:homestar-4000
+    climate: climate.home
+    climate_label: Main HVAC
+    secondary_climate: climate.upstairs
+    secondary_climate_label: Upstairs HVAC
+    calendar: calendar.home
+    calendar_label: Home Calendar
+    sun: sun.sun
+    duration: 15
+    scan_lines: true
+    weather: weather.home
+    weather_label: LOCAL WEATHER
+    ticker_scroll: true
+    ticker_speed: 70
+    rooms: &id001
+    - name: Living room
+      sensors:
+      - temperature: sensor.living_room_temperature
+        humidity: sensor.living_room_humidity
+        battery: sensor.living_room_battery
+    - name: Upstairs
+      sensors:
+      - temperature: sensor.upstairs_temperature
+        humidity: sensor.upstairs_humidity
+        battery: sensor.upstairs_battery
+    light_groups: &id002
+    - entity: light.living_room_ceiling
+      name: Living room ceiling
+      room: Living room
+      members:
+      - light.ceiling_1
+      - light.ceiling_2
+    light_rooms: &id003
+      light.ceiling_1: Living room
+      light.ceiling_2: Living room
+      light.reading_lamp: Living room
+    fans: &id004
+    - name: Living room fan
+      entity: fan.living_room
+- title: Settings
+  path: settings
+  icon: mdi:cog
+  type: panel
+  cards:
+  - type: custom:homestar-4000-settings
+    weather_label: LOCAL WEATHER
+    duration: 15
+    scan_lines: true
+    ticker_speed: 70
+- title: Entities
+  path: entities
+  icon: mdi:format-list-checks
+  type: panel
+  cards:
+  - type: custom:homestar-4000-entities
+    climate: climate.home
+    climate_label: Main HVAC
+    secondary_climate: climate.upstairs
+    secondary_climate_label: Upstairs HVAC
+    calendar: calendar.home
+    calendar_label: Home Calendar
+    sun: sun.sun
+    duration: 15
+    scan_lines: true
+    weather: weather.home
+    weather_label: LOCAL WEATHER
+    ticker_scroll: true
+    ticker_speed: 70
+    rooms: *id001
+    light_groups: *id002
+    light_rooms: *id003
+    fans: *id004

@@ -1,0 +1,11 @@
+homestar-dashboard.yaml
+*.private.yaml
+*.local.yaml
+www/
+homestar-fonts/
+*.ttf
+*.woff*
+*.zip
+*.bundle
+preview-*.png
+__pycache__/
