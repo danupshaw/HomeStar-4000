@@ -14,13 +14,21 @@ Baseline: v1.2.0. This is a feature release with local regression testing; actua
 - Lighting Groups and Room Mapping: separate views, existing YAML definitions used as defaults; native membership read-only, virtual memberships editable; save validates overlaps and merges with other settings. No HA entity registry edits.
 - Page enable/disable and reorder: user confirmed v1.1 behavior; regression retained.
 
+## v1.3.0 — Shared configuration persistence (priority)
+
+- Make Home Assistant the authoritative, persistent source for shared HomeStar configuration: lighting fixture groups, room mappings, climate sensor assignments, calendar selections and day count, camera selections, media player selections, sports teams, and other shared entity assignments.
+- Keep device-specific presentation preferences browser-local: theme, scan lines, ticker speed, clock format, animation preference, and page visibility/order. Refreshing or clearing browser site data must not erase shared configuration.
+- Preserve existing YAML defaults and migrate previously saved browser-local configuration without silently overwriting newer shared settings. Provide a migration preview/conflict resolution for differing device configurations, and backup/export/restore before migration.
+- Design a supported, authenticated HA storage mechanism with appropriate permissions, validation, atomic updates or concurrency protection, and visible save/error status. Do not edit HA's internal storage files directly. Verify synchronization between devices, persistence after HA restart and browser site-data clearing, and rollback.
+- Preserve existing fixture definitions and room mappings; do not modify actual HA areas, devices or native group membership. Keep device-local preferences separate from shared data.
+
 ## Next work
 
 - Confirm iPhone Companion animation and swipe behavior; test Android Fully Kiosk, Safari, live camera streams, metadata and calendar integrations. Verify sports API connectivity (optional HA REST relay).
 - More LCARS visual refinement, distinct subsystem graphics and animations; additional themes from list below.
 - Native Apple TV (tvOS) edition with Siri Remote navigation and controls.
 - Optional background music (decision deferred).
-- Settings export/import for moving preferences between browsers; optional server-wide configuration design.
+- Settings export/import for moving device-specific preferences between browsers; shared configuration persistence is prioritized in v1.3.0 above.
 - GitHub deployment: source and documentation are in the private repository; formal release tags, publishable assets and distribution licensing remain pending.
 - Marketplace/HACS distribution and simplified software updates: versioned releases, rollback, compatibility checks and optional updates. See `docs/UPDATE-PLAN.md`.
 - Richer playback progress, optional transport controls and camera details if desired.
