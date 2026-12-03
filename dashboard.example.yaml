@@ -21,7 +21,7 @@ views:
     weather_label: LOCAL WEATHER
     ticker_scroll: true
     ticker_speed: 70
-    rooms: &id001
+    rooms:
     - name: Living room
       sensors:
       - temperature: sensor.living_room_temperature
@@ -32,18 +32,18 @@ views:
       - temperature: sensor.upstairs_temperature
         humidity: sensor.upstairs_humidity
         battery: sensor.upstairs_battery
-    light_groups: &id002
+    light_groups:
     - entity: light.living_room_ceiling
       name: Living room ceiling
       room: Living room
       members:
       - light.ceiling_1
       - light.ceiling_2
-    light_rooms: &id003
+    light_rooms:
       light.ceiling_1: Living room
       light.ceiling_2: Living room
       light.reading_lamp: Living room
-    fans: &id004
+    fans:
     - name: Living room fan
       entity: fan.living_room
     cameras: []
@@ -77,10 +77,31 @@ views:
     weather_label: LOCAL WEATHER
     ticker_scroll: true
     ticker_speed: 70
-    rooms: *id001
-    light_groups: *id002
-    light_rooms: *id003
-    fans: *id004
+    rooms:
+    - name: Living room
+      sensors:
+      - temperature: sensor.living_room_temperature
+        humidity: sensor.living_room_humidity
+        battery: sensor.living_room_battery
+    - name: Upstairs
+      sensors:
+      - temperature: sensor.upstairs_temperature
+        humidity: sensor.upstairs_humidity
+        battery: sensor.upstairs_battery
+    light_groups:
+    - entity: light.living_room_ceiling
+      name: Living room ceiling
+      room: Living room
+      members:
+      - light.ceiling_1
+      - light.ceiling_2
+    light_rooms:
+      light.ceiling_1: Living room
+      light.ceiling_2: Living room
+      light.reading_lamp: Living room
+    fans:
+    - name: Living room fan
+      entity: fan.living_room
     cameras: []
     media_players: []
 - title: Sports
@@ -89,3 +110,95 @@ views:
   type: panel
   cards:
   - type: custom:homestar-4000-sports-settings
+- title: Lighting Groups
+  path: lighting-groups
+  icon: mdi:lightbulb-group
+  type: panel
+  cards:
+  - type: custom:homestar-4000-light-groups
+    climate: climate.home
+    climate_label: Main HVAC
+    secondary_climate: climate.upstairs
+    secondary_climate_label: Upstairs HVAC
+    calendar: calendar.home
+    calendar_label: Home Calendar
+    sun: sun.sun
+    duration: 15
+    scan_lines: true
+    weather: weather.home
+    weather_label: LOCAL WEATHER
+    ticker_scroll: true
+    ticker_speed: 70
+    rooms:
+    - name: Living room
+      sensors:
+      - temperature: sensor.living_room_temperature
+        humidity: sensor.living_room_humidity
+        battery: sensor.living_room_battery
+    - name: Upstairs
+      sensors:
+      - temperature: sensor.upstairs_temperature
+        humidity: sensor.upstairs_humidity
+        battery: sensor.upstairs_battery
+    light_groups:
+    - entity: light.living_room_ceiling
+      name: Living room ceiling
+      room: Living room
+      members:
+      - light.ceiling_1
+      - light.ceiling_2
+    light_rooms:
+      light.ceiling_1: Living room
+      light.ceiling_2: Living room
+      light.reading_lamp: Living room
+    fans:
+    - name: Living room fan
+      entity: fan.living_room
+    cameras: []
+    media_players: []
+- title: Room Mapping
+  path: room-mapping
+  icon: mdi:floor-plan
+  type: panel
+  cards:
+  - type: custom:homestar-4000-room-mapping
+    climate: climate.home
+    climate_label: Main HVAC
+    secondary_climate: climate.upstairs
+    secondary_climate_label: Upstairs HVAC
+    calendar: calendar.home
+    calendar_label: Home Calendar
+    sun: sun.sun
+    duration: 15
+    scan_lines: true
+    weather: weather.home
+    weather_label: LOCAL WEATHER
+    ticker_scroll: true
+    ticker_speed: 70
+    rooms:
+    - name: Living room
+      sensors:
+      - temperature: sensor.living_room_temperature
+        humidity: sensor.living_room_humidity
+        battery: sensor.living_room_battery
+    - name: Upstairs
+      sensors:
+      - temperature: sensor.upstairs_temperature
+        humidity: sensor.upstairs_humidity
+        battery: sensor.upstairs_battery
+    light_groups:
+    - entity: light.living_room_ceiling
+      name: Living room ceiling
+      room: Living room
+      members:
+      - light.ceiling_1
+      - light.ceiling_2
+    light_rooms:
+      light.ceiling_1: Living room
+      light.ceiling_2: Living room
+      light.reading_lamp: Living room
+    fans:
+    - name: Living room fan
+      entity: fan.living_room
+    cameras: []
+    media_players: []

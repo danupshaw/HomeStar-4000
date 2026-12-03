@@ -1,21 +1,21 @@
-# Future editor concepts — not implemented in v1.1.0
+# Lighting configuration — v1.2.0
 
-The fixture-group editor and room-mapping editor are two independent configuration layers. Both operate on HomeStar presentation/control metadata, not the HA entity registry. No new HA helpers should be created without asking.
+The two dedicated dashboard views are now implemented. They change only HomeStar presentation/control metadata in the current browser. Existing YAML and previously stored overrides are the starting point. Neither editor changes Home Assistant's device registry, native light group membership or area assignments, and neither executes device commands.
 
-## Fixture-group editor
+## Lighting Groups
 
-A fixture is a logical lamp, such as Salon Crown (three bulbs) or a combined pair of Lavatory Lights. The editor would list existing HomeStar fixtures, let you add, remove or rename one, select a native HA group if one exactly matches the intended members, or create a virtual HomeStar group. A filtered picker shows only eligible light entities; a preview identifies overlaps, unavailable members and conflicts. A virtual fixture never targets bulbs outside the selected members. Native group selection must show and validate actual membership.
+- Existing groups are shown with their name, room, source (native or virtual), and membership.
+- Select an existing native HA light group or create a virtual group with selected eligible light entities. Native group membership is obtained from HA when available and read-only in this UI.
+- Rename, assign room, edit virtual members or remove a HomeStar group definition. Removing the definition does not delete the HA group or any bulb.
+- Save validates unique group identities, nonempty membership, eligible lights and no duplicate membership across fixtures. Invalid drafts are not applied. Existing definitions are preserved until explicit Save.
+- A fixture collapses into a single entry only when all members are on, selected, and mapped to its display room. A split group is shown as individual lights.
 
-- Collapse condition: only when all selected bulbs are on (current behavior); alternative rules could be added later.
-- Whole-fixture power toggle and member controls remain available. Native group More Info is offered when one exists.
-- Changes are draft-only until Save; preview and undo are desirable.
+## Room Mapping
 
-## Room-mapping editor
+- Shows fixtures and individual lights, including original configured IDs. Filter by room, name or entity ID.
+- Add a new display room label and assign a light or fixture to it using the dropdown. Labels with no assignments need not persist.
+- Moving a fixture moves all members together. Moving a member independently may split a fixture. No physical relocation or HA area change occurs.
+- Save changes to shared HomeStar preferences; the other editor reloads if clean, and stale unsaved drafts are rejected rather than silently overwriting a newer edit.
+- Existing individual light overrides, group definitions, media/camera/calendar choices and page settings are preserved by unrelated saves.
 
-The room mapping governs where those fixtures and individual lights appear. It would show one column of rooms and their existing assignment counts, and a second column of selected room fixtures and individual lights. You could drag a fixture or unassigned light to a room, or use an accessible Move dropdown. Existing HA areas would be suggested, not silently applied. A display override (e.g. Front Porch Light in Outside rather than Salon) does not rename the actual HA entity or change its actual area. Move an entire fixture with its members; warn when the same light has conflicting assignments.
-
-- The room menu includes off lights as well as on lights.
-- Room-level controls operate only on explicitly assigned and selected physical lights; a mixed room's toggle turns off its currently available lights.
-- A preview explains exactly which entity IDs would receive a command. No control commands execute in the editor itself.
-
-The two editors can share one future tab called Lighting Setup. Keep the current YAML configuration and migrate it into the browser configuration only when the user explicitly saves. Include import/export to support multiple browsers.
+Future refinement: a drag-and-drop room map, richer fixture previews, configuration export/import and undo/history. These are not required for the current editors.

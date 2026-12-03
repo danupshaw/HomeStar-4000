@@ -6,7 +6,7 @@ import os
 
 ROOT = Path(__file__).resolve().parents[1]
 views = yaml.safe_load((ROOT / 'dashboard.example.yaml').read_text())['views']
-cfg, settings, entities, sports = [v['cards'][0] for v in views]
+cfg, settings, entities, sports, groups, mapping = [v['cards'][0] for v in views]
 cfg['media_players'] = entities['media_players'] = ['media_player.demo']
 cfg['cameras'] = entities['cameras'] = ['camera.demo']
 states = {}
@@ -51,8 +51,8 @@ with sync_playwright() as pw:
     assert '50%' in page.locator('.fan-row').inner_text()
     page.evaluate("c.page=c.pageIds.indexOf('media');c.render();c.paused=true;c.restart()")
     assert 'Demo track' in page.locator('.media-tile').inner_text()
-    page.locator('[data-command=media-play]').click()
-    assert page.evaluate('calls.at(-1)') == ['media_player','media_pause',{'entity_id':'media_player.demo'}]
+    page.locator('.media-tile').click()
+    assert page.evaluate('events.at(-1)') == 'media_player.demo'
     page.evaluate("c.page=c.pageIds.indexOf('cameras');c.render()")
     page.locator('.camera-tile').click()
     assert page.evaluate('events.at(-1)') == 'camera.demo'

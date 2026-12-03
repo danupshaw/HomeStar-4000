@@ -1,0 +1,11 @@
+# OPTIONAL: merge this into existing rest_command: in configuration.yaml.
+# Uses a fixed HTTPS host and a strict, read-only path allowlist. Never sends HA state.
+rest_command:
+  homestar_espn:
+    url: >-
+      {% set pattern = '^(football/(nfl|college-football)|basketball/(nba|wnba|mens-college-basketball|womens-college-basketball)|baseball/mlb|hockey/nhl|soccer/(usa[.]1|eng[.]1|uefa[.]champions))/teams([?]limit=1000|/[A-Za-z0-9]{1,20}(/schedule([?]season=[0-9]{4})?)?)$' %}
+      https://site.api.espn.com/apis/site/v2/sports/{{ path if path is defined and path is match(pattern) else 'invalid' }}
+    method: GET
+    timeout: 15
+    headers:
+      Accept: application/json
