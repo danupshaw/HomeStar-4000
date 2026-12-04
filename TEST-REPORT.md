@@ -1,18 +1,13 @@
-# HomeStar 4000+ v1.2.0 validation
+# HomeStar v1.3.0 verification
 
-## Passed locally
+Local validation in Chromium using simulated HA and ESPN data, not a live HA login or device control.
 
-- `node --check homestar-4000.js`
-- `CHROMIUM_PATH=/usr/bin/chromium python tests/smoke.py` — baseline screens, light group display, fans, native media/camera dialogs, theme switch, page enable/order and pointer drag, mock ESPN parser, weather.
-- `CHROMIUM_PATH=/usr/bin/chromium python tests/v120.py` — preservation of stored v1.1 preferences, removed weather rows, motion On and Follow device under simulated reduced motion, horizontal/vertical/multitouch event discrimination and bubbling, immediate camera/media/calendar saving, all calendar lengths 1–5 and multi-calendar aggregation with source labels and partial failures, 10 media/12 cameras per set plus pagination in landscape/portrait, camera URL caching, existing lighting editor preload, rename, fixture room relocation, entity save preservation, offline team selection with simulated failed fetch, optional HA REST relay response parsing, detailed LCARS page navigation.
-- Personalized dashboard: existing four views match the inspected live dashboard structurally (canonical JSON digest 35d34fb5); the two added views duplicate the established main-card configuration. All 11 original fixture definitions and 67 room mappings are retained. Generic repository YAML uses illustrative IDs only.
+- Node JavaScript syntax check: passed.
+- Generic smoke suite: passed.
+- Previous v1.2 regression suite, with expectations updated for the changed grids/score formatting: passed. Motion, swipe, calendar, media/camera selection and overflow, lighting edits, page selection, sports/relay and LCARS retained.
+- v1.3 suite: passed. Authenticated mock per-user store; separate Alice/Bob data; same-account restoration without browser data; explicit legacy import, conflict preservation, per-category device-only overrides, returning to shared scope, detection of an intervening remote save, 18-player grid and overflow, title scrolling, 8-team grid and overflow, full year, score labels, link and logo element, team order, LCARS navigation, mocked WNBA/NCAA directory and season-type fallbacks, live score state.
+- Rendered screenshots reviewed; tightened dense landscape rows to eliminate observed top/bottom clipping. Browser previews use simulated values/fallback fonts and no real camera artwork.
 
-## Remaining live validation
+Limitations: HA frontend user-data API is verified in upstream source but no live read/write under your login was performed. The API does not offer atomic compare-and-swap. Migration requires explicit import on your preferred browser. Actual iOS/Android render and native dialogs, real ESPN schedules and logo downloads, live-game refresh, cross-device persistence and HA restart remain to verify. The ESPN endpoints were not accessible via the research tool; reason not established. No claim of a confirmed provider fix for missing WNBA/NCAA results.
 
-- iPhone Companion app and iOS WebKit; Android Fully Kiosk gestures, animations, explicit dashboard tabs. The old CSS disabled animations when reduced motion was detected; that is a plausible cause, not verified on the actual phone. Parent capture-phase listeners and native OS edge gestures may remain outside a custom card's control.
-- Live calendar API, camera thumbnail/stream access, device More Info dialogs and metadata. Mocked data used; no live device commands issued.
-- ESPN live schedule access and optional `rest_command.homestar_espn` relay. The development container could not resolve the ESPN host; browser tests used simulated network failure and mock relay responses. Team directory selection is available without an online request; live scores still require data access.
-- Actual HA rendering with installed Star4000 fonts, LCARS refinement and accessibility.
-- GitHub Actions workflow is included; local passes are not a claim of a successful remote CI run.
-
-No changes were made to the live HA dashboard, resource, devices, automations or REST command configuration during development.
+No live HA settings or devices were changed.

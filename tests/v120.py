@@ -71,10 +71,9 @@ with sync_playwright() as pw:
  page.evaluate('savePrefs({entities:{...hsPrefs(base).entities,calendars:["calendar.home","calendar.fail"]}})');page.wait_for_timeout(1200);assert '1 CALENDAR(S) UNAVAILABLE' in page.locator('.calendar-status').inner_text();assert 'Home appointment' in page.locator('.calendar').inner_text()
  page.evaluate('savePrefs({entities:{...hsPrefs(base).entities,calendars:[]}})');assert 'NO CALENDAR SELECTED' in page.locator('homestar-4000 .body').inner_text()
  # Full dense grids and pagination, both orientations.
- page.evaluate('go("media")');assert page.locator('.media-tile').count()==10;assert 'Album title' in page.locator('.media-tile').first.inner_text();assert 'PLAYING' in page.locator('.media-tile').first.inner_text()
+ page.evaluate('go("media")');assert page.locator('.media-tile').count()==12;assert 'Album title' in page.locator('.media-tile').first.inner_text();assert 'PLAYING' in page.locator('.media-tile').first.inner_text()
  page.wait_for_timeout(400);page.locator('.media-tile').first.click();assert page.evaluate('events.at(-1)')==media[0]
- page.locator('[data-command="tile-next"]').click();assert page.locator('.media-tile').count()==2
- page.locator('[data-command="tile-prev"]').click();assert page.locator('.media-tile').count()==10
+ assert page.locator('[data-command="tile-next"]').count()==0
  page.evaluate('go("cameras")');assert page.locator('.camera-tile').count()==12;assert '3 minutes' in page.locator('.tile-footer').inner_text();page.locator('.camera-tile').first.click();assert page.evaluate('events.at(-1)')==cameras[0]
  page.locator('[data-command="tile-next"]').click();assert page.locator('.camera-tile').count()==2;page.locator('[data-command="tile-prev"]').click()
  # Snapshot cache is stable within 3 minutes despite token updates.
@@ -84,17 +83,17 @@ with sync_playwright() as pw:
  for dims in [(1150,740),(430,880)]:
   page.set_viewport_size({'width':dims[0],'height':dims[1]});page.evaluate('go("cameras")');page.wait_for_timeout(100);fits('.dense-cameras');page.evaluate('go("media")');page.wait_for_timeout(100);fits('.dense-media')
  # Lighting editors preloaded, edits survive entity saves and cross-view selection.
- page.set_viewport_size({'width':1150,'height':740});page.evaluate('show(4)');assert page.locator('.fixture').count()==1;assert 'Living room ceiling' in page.locator('.fixture').inner_text()
- page.locator('.fixture input').first.fill('Ceiling fixture');page.get_by_role('button',name='Save lighting settings').click();assert page.evaluate('c.cfg.light_groups[0].name')=='Ceiling fixture'
+ page.set_viewport_size({'width':1150,'height':740});page.evaluate('show(4)');assert page.locator('.fixture').count()==2;assert 'Living room ceiling' in page.locator('.fixture').last.inner_text()
+ page.locator('.fixture').last.locator('input').first.fill('Ceiling fixture');page.get_by_role('button',name='Save lighting settings').click();assert page.evaluate('c.cfg.light_groups[0].name')=='Ceiling fixture'
  page.evaluate('show(5)');assert 'Ceiling fixture' in page.locator('.mapping').first.inner_text();page.locator('.mapping').first.locator('select').select_option('Upstairs');page.get_by_role('button',name='Save lighting settings').click();assert page.evaluate('c.cfg.light_rooms["light.ceiling_1"]')=='Upstairs';assert page.evaluate('c.cfg.light_rooms["light.ceiling_2"]')=='Upstairs'
  page.evaluate('show(2)');page.get_by_role('button',name='Save changes').click();assert page.evaluate('c.cfg.light_groups[0].name')=='Ceiling fixture';assert page.evaluate('c.cfg.light_rooms["light.ceiling_1"]')=='Upstairs'
  # Offline search and optional HA relay simulation.
  page.evaluate('show(3)');page.locator('#team-search').fill('Falcons');page.get_by_role('button',name='Atlanta Falcons',exact=True).click();assert page.evaluate('hsPrefs(base).sports_teams[0].id')=='1'
  page.locator('#find').click();page.wait_for_timeout(100);assert 'Online lookup unavailable' in page.locator('homestar-4000-sports-settings .status').inner_text()
- page.evaluate('h.services={rest_command:{homestar_espn:{}}};go("sports")');page.wait_for_timeout(250);assert '21–14' in page.locator('.sports-list').inner_text();assert page.evaluate('requests.some(x=>typeof x==="object"&&x.service==="homestar_espn"&&x.return_response)')
+ page.evaluate('h.services={rest_command:{homestar_espn:{}}};go("sports")');page.wait_for_timeout(250);assert 'ATL 21 - Opponent 14' in page.locator('.sports-list').inner_text();assert page.evaluate('requests.some(x=>typeof x==="object"&&x.service==="homestar_espn"&&x.return_response)')
  # Detailed LCARS changes across pages and rail navigation.
  page.evaluate('savePrefs({theme:"lcars"});go("climate")');assert 'LIFE SUPPORT' in page.locator('.lcars-status').inner_text();assert page.locator('.lcars-rail button').count()==9
  page.locator('.lcars-rail button').filter(has_text='VISUAL SCAN').click();assert page.evaluate('c.currentPage()')=='cameras';assert 'OPTICAL SENSORS' in page.locator('.lcars-status').inner_text()
  assert not errors, errors
- print('PASS: v1.2 migration, motion, swipe, selectors, multi-calendar, 10 media/12 cameras, pagination, editors, offline sports/relay, LCARS')
+ print('PASS: v1.2 migration, motion, swipe, selectors, multi-calendar, 12 selected media/12 cameras, pagination, editors, offline sports/relay, LCARS')
  browser.close()

@@ -74,7 +74,7 @@ with sync_playwright() as pw:
     page.locator('#find').click();page.get_by_role('button',name='Demo team',exact=True).click()
     page.evaluate("sp.style.display='none';c.style.display='block';c.page=c.pageIds.indexOf('sports');c.render();c.resize()")
     page.wait_for_timeout(400)
-    assert '24–17' in page.locator('.sports-list').inner_text()
+    assert '24 -' in page.locator('.sports-list').inner_text()
     page.evaluate("c.page=c.pageIds.indexOf('weather');c.render()")
     assert 'PARTLY CLOUDY' in page.locator('.weather-now').inner_text()
     assert not errors, errors

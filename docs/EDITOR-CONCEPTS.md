@@ -1,6 +1,6 @@
 # Lighting configuration — v1.2.0
 
-The two dedicated dashboard views are now implemented. They change only HomeStar presentation/control metadata in the current browser. Existing YAML and previously stored overrides are the starting point. Neither editor changes Home Assistant's device registry, native light group membership or area assignments, and neither executes device commands.
+The two dedicated dashboard views are now implemented. They change only HomeStar presentation/control metadata for the current HA user (or current device if the Lighting category is overridden). Existing YAML and previously stored overrides are the starting point. Neither editor changes Home Assistant's device registry, native light group membership or area assignments, and neither executes device commands.
 
 ## Lighting Groups
 
@@ -18,4 +18,4 @@ The two dedicated dashboard views are now implemented. They change only HomeStar
 - Save changes to shared HomeStar preferences; the other editor reloads if clean, and stale unsaved drafts are rejected rather than silently overwriting a newer edit.
 - Existing individual light overrides, group definitions, media/camera/calendar choices and page settings are preserved by unrelated saves.
 
-Future refinement: a drag-and-drop room map, richer fixture previews, configuration export/import and undo/history. These are not required for the current editors.
+Future refinement: a drag-and-drop room map, richer fixture previews, undo/history. These are not required for the current editors.

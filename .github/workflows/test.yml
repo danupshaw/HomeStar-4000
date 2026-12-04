@@ -17,3 +17,4 @@ jobs:
       - run: python tests/smoke.py
 
       - run: python tests/v120.py
+      - run: python tests/v130.py
