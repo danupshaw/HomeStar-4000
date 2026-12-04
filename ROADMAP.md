@@ -30,6 +30,12 @@ Baseline: v1.3.0 candidate. v1.2.0 user-confirmed: iPhone swipe, fan/ticker anim
 - Marketplace/HACS packaging, versioned releases, rollback and simplified opt-in updates; formal GitHub release tags and licensing review.
 - Broader sports catalog and providers if ESPN coverage proves incomplete.
 
+## Public release — guided ESPN relay installation
+- Make relay setup a first-class installation option: offer automatic provisioning during initial setup or an administrator-authorized GUI action (recommended when sports are enabled), with a skip option for frontend-only installations.
+- Investigate a companion Home Assistant integration with a native configuration flow and managed, allowlisted ESPN requests; prefer supported backend registration over silently editing configuration.yaml from the dashboard. Determine the appropriate Marketplace/HACS packaging and integration installation steps before public distribution.
+- Detect existing manually configured relays and reuse them or offer explicit migration; avoid duplicate actions, preserve other configuration, and provide a connection test, clear status, retry, update and removal paths. No API key or separate server should be required. Preserve TeamTracker and direct ESPN fallbacks, and explain any restart or administrator approval requirements before changes.
+- Public release acceptance: ordinary users can enable the relay without hand-editing YAML, with no unsolicited configuration changes or broad network proxy permissions.
+
 ## Future themes
 - WeatherStar-inspired (existing default)
 - Star Trek: TNG LCARS (third iteration; continuing refinement)
