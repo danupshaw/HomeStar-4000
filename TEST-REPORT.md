@@ -1,13 +1,15 @@
-# HomeStar 4000+ v1.4.0 — test report
+# HomeStar 4000+ v1.5.0 — test report
 
-Built from GitHub release/v1.3.0 JS blob `1a41eb42d2ea5cabaade6800973d119879a92fbf`.
+Base: verified GitHub v1.4.0 commit d4b3c648c6038e641a9e37e8e1a77636f6c1d936, JS blob cbe1a9e70a000694dd8b4d63678014a572c6644b.
 
-Local tests (Chromium/Playwright mock HA, not actual device actions):
+Local Chromium/Playwright tests with mock HA:
 - `node --check homestar-4000.js`: PASS.
-- `tests/smoke.py`: PASS (updated expected media popup and optional page behavior).
-- `tests/v120.py`: PASS (original controls, selectors, calendar, cameras/media overflow, lighting editor, sports/relay, motion and swipe; updated native media fallback test).
-- `tests/v130.py`: PASS (migration, account isolation, device scope, conflict rejection, dense media and sports; expected ten classic landscape sports rows).
-- `tests/v140.py`: PASS (sync counts/placement; shortcut discovery, disable/re-enable, icon; ordered media and cameras and real pointer drag; floating save presence; mocked next/volume, MA queue and nested browse; opt-in active media; 10-team grid/team links; sports pointer reorder; relay preference, TT fallback, recovery and stale rejection; LCARS curved elbows, real thermal state, light bullets removed; motion-off fallback).
-- Rendered landscape sports and LCARS and media popup previews inspected; no bundled fonts (tests use fallback fonts) or real sports results.
+- `tests/smoke.py`: PASS.
+- `tests/v120.py`: PASS.
+- `tests/v130.py`: PASS (user/device persistence, migration, conflict handling).
+- `tests/v140.py`: PASS (updated for intentional modal and dropdown changes; sorting, pointer drag, transport, queue and nested browse, sports cache and fallback, thermal states and motion).
+- `tests/v150.py`: PASS (dashboard selection and non-admin restrictions, installed custom icon namespace, section navigation, sorting dialogs, power service capability, playback controls fit in landscape and portrait, 5-team dynamic rows, 10-team pagination, links without persistent underlines, ten climate zones fit in landscape, LCARS labels, lower elbow/ticker clearance, original motion behavior).
 
-Limitations: live Home Assistant browser execution and actual commands were not run; read-only inspection confirmed existing TeamTracker fields and Music Assistant get_queue action schema. User must verify capability-dependent features, real HA dashboard discovery, synchronization and mobile behavior. Optional original weather GIFs require a local asset pack (personal-use terms); the pack was not redistributed or rendered in this test. Eight sports rows remain for portrait/LCARS and unusually long team names to preserve size and readability. Detailed sports/camera popups, full LCARS master system schematic, and GUI relay provisioning are deferred. Some data-driven LCARS indicators depend on exposed HA attributes and registry metadata. No live HA config, entities, automations or devices changed.
+Read-only HA inspection confirmed six HomeStar views, ten climate rooms, eleven light groups, current dashboard metadata including `mdi:home-heart` and installed custom icon prefixes, and five local moon GIFs. No live commands, files or dashboard changes made.
+
+Limitations: these are simulated browser tests using fallback fonts, not live HA or actual iOS/Android render tests. Native icon picker is offered only if registered by the HA frontend; dropdown otherwise includes existing dashboard icons and common MDI choices. The mock does not render actual HA icons. Larger media layouts retain scroll fallback at extreme densities; separate queue/library lists can scroll. Activity arrows pulse only when exposed state indicates activity; idle systems do not pulse. Verify custom fonts, unusually long team names and live mobile layout. Modern theme, moon phase display and Marketplace packaging are deferred roadmap items, not delivered functionality.

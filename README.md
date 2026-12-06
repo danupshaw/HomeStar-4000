@@ -90,3 +90,16 @@ For a working v1.3.0 installation, replace **only** `/config/www/homestar-4000.j
 - Optional authentic weather animations: see [Weather assets](docs/WEATHER-ASSETS.md). Personal-use assets are not bundled.
 
 References for new media features: https://www.home-assistant.io/integrations/media_player/ ; https://www.home-assistant.io/actions/music_assistant.get_queue/ ; https://www.home-assistant.io/actions/media_player.browse_media/ ; https://www.home-assistant.io/actions/media_player.play_media/ . Test limitations are in [TEST-REPORT.md](TEST-REPORT.md).
+
+## v1.5.0 — live feedback refinement
+
+Replace only `/config/www/homestar-4000.js`, then change the existing module resource to `/local/homestar-4000.js?v=1.5.0`. No dashboard YAML changes, HA restart, browser-data clearing or relay reinstall. Back up/export settings first.
+
+- LCARS: aligned upper and lower elbows, separate ticker, centered logo and shortcut, Environment / External Atmo labels, compact climate layout with active-only thermal flow indicator. Flow means heating/cooling/fan/drying activity, not measured airflow. Pulses are activity-dependent and honor motion preferences.
+- Entities: section jump navigation; camera and media ordering moved into separate dialogs, with immediate saves and drag/arrows retained.
+- Sports settings: choose 1–10 teams per set, shared/device scope follows sports preferences. Rows stretch to fill the available area; remove league/source labels from normal rows, keep provenance/freshness in tooltip and stale/unavailable warnings. Team, last and next game links remain; underline only on hover/focus.
+- Media: capability-gated power on/off, compact two-column landscape controls and single-column portrait layout. Queue and media library have a separate panel so the transport screen is not consumed by long lists. Fit adjustments preserve a scrolling fallback for exceptionally dense content rather than hiding controls.
+- Dashboard shortcut: choose existing dashboards by name and select from their configured icons and common MDI choices, with the native HA icon picker when loaded. Existing valid saved paths are preserved. Selecting a dashboard suggests its icon (including installed custom namespaces).
+- Existing local weather GIFs, HA preferences, ESPN relay and TeamTracker fallback are retained.
+
+The modern theme, moon phase display and Marketplace/HACS installation/update packaging are planned, not included in this release.
