@@ -2,6 +2,7 @@
 
 ## 2.0.0 — release candidate (not yet a published release)
 
+- Optional WeatherStar asset status and explicit personal-use installation via Companion, plus upstream WOFF support.
 - Marketplace dashboard metadata and graphical six-view dashboard strategy with discovery.
 - Camera, media and calendar discovery requires explicit opt-in; existing selections and per-user/device settings retain their original storage namespace.
 - Supports optional HomeStar Companion cached ESPN relay, legacy REST command, TeamTracker and direct ESPN.

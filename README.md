@@ -56,7 +56,7 @@ The dashboard prefers `homestar_companion.espn_request`, then an existing `rest_
 
 ## Appearance and optional local graphics
 
-HomeStar includes built-in CSS/SVG and system-font fallbacks. The original WeatherStar fonts and GIFs are not included. If you have lawful personal-use copies, see [optional asset instructions](docs/WEATHER-ASSETS.md). Do not redistribute restricted assets. The LCARS-inspired presentation is independently authored; no original Star Trek artwork or sounds are bundled. Modern Habitat and Liquid Glass-inspired themes are future work.
+HomeStar includes built-in CSS/SVG and system-font fallbacks. The original WeatherStar fonts and GIFs are not included. For private personal use, an administrator can opt in to direct upstream downloads in Settings → Optional WeatherStar assets using the configured Companion. No assets are downloaded by default. Existing local copies are preserved. See [optional asset instructions and terms](docs/WEATHER-ASSETS.md). Do not redistribute restricted assets. The LCARS-inspired presentation is independently authored; no original Star Trek artwork or sounds are bundled. Modern Habitat and Liquid Glass-inspired themes are future work.
 
 ## Privacy and security
 

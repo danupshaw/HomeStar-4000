@@ -7,3 +7,5 @@ Local Chromium/Playwright with simulated HA state: **PASS** smoke, v120, v130, v
 Targeted history review: all eight v1.0–v1.7 release-branch application JS and example YAML were fetched and scanned for common secret patterns, private-network URLs and known personal entity IDs; no matches in those patterns. A location-specific weather fallback was present and removed in v2.0. Historical documentation and all Git objects still need a complete review before stable publication. A pattern scan is not a guarantee of no secrets. No history rewrite or live HA changes performed.
 
 Remaining gates: official validation results, license/asset-rights review, installation and update tests on supported live HA, non-admin permission review, public screenshots using simulated data. Do not publish stable until verified.
+
+Additional local browser test `v200_assets.py`: PASS; verifies no download on open, check-only action, explicit consent, admin gating, status and consent reset. Live Companion call and original asset rendering remain unverified.

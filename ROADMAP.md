@@ -4,6 +4,7 @@
 
 - Marketplace dashboard package with a registered community dashboard strategy, automatic discovery and graphical setup, six existing views and manual-install migration.
 - Optional separate [HomeStar Companion](https://github.com/danupshaw/HomeStar-4000-Companion) integration: restricted ESPN relay, bounded shared cache, GUI setup, compatible with previous manually configured relays. Existing TeamTracker and direct ESPN fallbacks remain.
+- Optional authentic asset installer: direct pinned upstream downloads via Companion with administrator consent, local status, no overwrite, and built-in fallbacks. Validate live download/install and asset rights before stable release.
 - Versioned release workflow, validation workflows, privacy review, public documentation, and manual publication gate. No default catalog submission. Fresh installation and live upgrade testing required before stable release.
 
 ## Stable-release acceptance
