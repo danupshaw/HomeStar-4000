@@ -1,3 +1,14 @@
+# HomeStar 4000+ v1.7.0 — test report
+
+Base: v1.6.0 commit 14edcc0b1632cb314bcdf687a7817e0c10f9e336, JS blob eda89529d1082e8562c2393dd4e5949c312147d0.
+
+- JavaScript syntax: PASS.
+- Existing six browser suites (smoke, v120, v130, v140, v150, v160): PASS.
+- v170: PASS — real nested SVG geometry modeled after HA ha-icon/ha-svg-icon, LCARS landscape and portrait, WeatherStar host centering, saved shortcut path and icon, weather astronomy retained.
+- Official repository logo: approved image resized to 512×512 PNG, referenced from README; no runtime dependency or change to Cottage Dash icon.
+
+Tests simulate HA data and the nested HA icon component; actual live HA rendering still needs user verification. No live configuration or devices changed. Modern theme research remains planning only.
+
 # HomeStar 4000+ v1.6.0 — test report
 
 Base: v1.5.0 commit b8d37ee7ea01861029df755a65b1e3bd235b803c.

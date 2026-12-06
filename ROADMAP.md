@@ -1,6 +1,6 @@
 # The Home Channel / HomeStar 4000+ roadmap
 
-Baseline: v1.6.0 candidate. User confirmed v1.5.0 sorting popup, entity navigation, sports spacing and page-size selection, source tooltip, rich media controls and dashboard/icon selectors; LCARS improved. User confirmed v1.4.0 rich media controls, sorting, sports links, relay + TeamTracker and improved LCARS; remaining visual refinements addressed below. v1.3.0 user-confirmed: shared settings connected for their HA account; sports data for WNBA/NCAA, team logos and game links; lighting group editor; media additions. v1.2.0 user-confirmed iPhone swipe, fan/ticker animation, cameras and overflow, calendar, page ordering and basic sports data.
+Baseline: v1.7.0 candidate. User confirmed v1.6 sports typography, entity navigation and moon/sun weather additions on both themes; LCARS shortcut alignment remained off, WeatherStar correct. User confirmed v1.5.0 sorting popup, entity navigation, sports spacing and page-size selection, source tooltip, rich media controls and dashboard/icon selectors; LCARS improved. User confirmed v1.4.0 rich media controls, sorting, sports links, relay + TeamTracker and improved LCARS; remaining visual refinements addressed below. v1.3.0 user-confirmed: shared settings connected for their HA account; sports data for WNBA/NCAA, team logos and game links; lighting group editor; media additions. v1.2.0 user-confirmed iPhone swipe, fan/ticker animation, cameras and overflow, calendar, page ordering and basic sports data.
 
 ## v1.4.0 implemented; live verification pending
 - Settings synchronization section at bottom; counts for shared/device categories and spaced rows; floating save/sync buttons on all five editors. Keep v1.3 per-user storage, device overrides, legacy migration, backup/export/restore, and best-effort conflict checks.
@@ -28,12 +28,16 @@ Baseline: v1.6.0 candidate. User confirmed v1.5.0 sorting popup, entity navigati
 - Test per-user HA preference persistence across Mac, iPhone Companion and Android Fully Kiosk, non-admin login isolation, browser-data clearing, restart, and local scopes. Atomic compare-and-swap is not available in the frontend API; strengthen concurrency if a server integration is needed.
 - Verify actual sports fallback and live updates, more league coverage, long team names and links, 10-row classic layout with original font, camera/media order persistence, floating save at scroll positions, weather asset installation, and capability-dependent media controls. No live configuration/device writes by the development session.
 
+## v1.7.0 — LCARS shortcut and branding
+- Center the actual nested native HA icon independently of the LCARS ticker line box, preserving WeatherStar and configurable dashboard navigation. Test nested icon geometry in both orientations; live verification remains necessary.
+- Approved official The Home Channel badge in root `icon.png` and README. Keep `mdi:home-heart` as the Cottage Dash shortcut; no runtime asset required.
+
 ## Deferred to later releases
 - Dedicated sports game-detail popup with sport-specific live graphics, clock/period, possession/field position, baseball bases, records, standings and broadcast details as supported.
 - Rich camera-detail popup: actual snapshot freshness, availability, motion/person/vehicle detection, recording status, manual refresh, HD/SD and full-screen live view; optional doorbell/motion slideshow interruption. Avoid unnecessary continuous streaming.
 - More sophisticated LCARS subsystem graphics, distinct layouts, Master Systems Display and additional themes.
 - Astronomy enhancements if desired: moonrise/moonset, more precise ephemeris and optional detailed page. Existing moon/solar summary is in v1.6.0. No asset redistribution.
-- Modern Home Assistant theme: use Modern Habitat (Concept B) as preferred design direction; explore Material You/Material Rounded, Mushroom and other HACS community inspiration. Sleek dark/light variants with rounded Bubble Card-inspired navigation, Mushroom-style state chips, restrained glass/flat surfaces, generous but efficient spacing, native HA icons and typography; keep all page data and controls, per-device theme preferences, motion and kiosk support. Provide concept designs before implementation.
+- Modern Home Assistant theme: use Modern Habitat (Concept B) as preferred design direction; prioritize UI Lovelace Minimalist as visual inspiration; do not use Material Rounded or Bubble theme as the visual foundation (user dislikes those themes). Explore Hemma (https://github.com/willsanderson/Hemma), Home Style (https://github.com/falcon2k16/home-style-theme), Nordic (https://github.com/coltondick/nordic-theme-main) and iOS Themes (https://github.com/basnijholt/lovelace-ios-themes) as alternative visual references. Sleek dark/light variants, understated rounded navigation, restrained glass/flat surfaces, generous but efficient spacing, native HA icons and typography; keep all page data and controls, per-device theme preferences, motion and kiosk support. Provide concept designs before implementation.
 - Native Apple TV (tvOS) edition with Siri Remote navigation.
 - Optional background music (decision deferred).
 - Prioritize Marketplace/HACS-compatible packaging and versioned releases so users can install and update HomeStar through their HA marketplace after GitHub updates, without manual JS copying. Validate repository visibility/authentication, supported release metadata/tags, resource cache invalidation, rollback, migration from manual installs, and asset licensing. Existing installations retain preferences. Do not publish private config.
@@ -46,7 +50,7 @@ Baseline: v1.6.0 candidate. User confirmed v1.5.0 sorting popup, entity navigati
 - Acceptance: enable relay without hand-editing YAML, no unsolicited configuration changes or broad network proxy permissions.
 
 ## Future themes
-- Modern Home Assistant — sleek rounded/compact dashboard, Bubble/Mushroom-inspired (planned)
+- Modern Home Assistant — Modern Habitat, UI Lovelace Minimalist-inspired (planned)
 - WeatherStar-inspired (existing default)
 - Star Trek: TNG LCARS (fourth iteration; continuing refinement)
 - The Lord of the Rings

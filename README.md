@@ -1,5 +1,7 @@
 # The Home Channel / HomeStar 4000+
 
+<img src="icon.png" alt="The Home Channel official logo" width="160">
+
 A full-screen rotating interactive Home Assistant dashboard inspired by classic local weather broadcasts. Runs as a frontend custom card without Docker, an additional server, public HA exposure, or long-lived access tokens. Version 1.3.0 adds authenticated per-user shared settings, per-device overrides, migration and backup, denser media/sports screens and curved LCARS styling.
 
 ## Screens
@@ -19,7 +21,7 @@ A full-screen rotating interactive Home Assistant dashboard inspired by classic 
 ## Installation
 
 1. Copy `homestar-4000.js` to `/config/www/` using File Editor or Studio Code Server. For a new install, create the `www` folder if necessary.
-2. In Settings > Dashboards > Resources, register `/local/homestar-4000.js?v=1.4.0` as a JavaScript module. On upgrade, edit the existing resource (do not duplicate it); remove leading/trailing whitespace.
+2. In Settings > Dashboards > Resources, register `/local/homestar-4000.js?v=1.7.0` as a JavaScript module. On upgrade, edit the existing resource (do not duplicate it); remove leading/trailing whitespace.
 3. For a new dashboard, use the included `dashboard.example.yaml` in its Raw configuration editor. This generic example uses illustrative entity IDs: replace these, or choose actual entities in Entities. The main card requires `climate` and `rooms` (an empty room array is allowed). The main card, Entities, Lighting Groups and Room Mapping views share the same base configuration. Keep `swipe_nav: {enable: false}` at dashboard root to disable the installed swipe-navigation extension for this dashboard only.
 4. Save and refresh Home Assistant. Six dashboard views are included: HomeStar, Settings, Entities, Sports, Lighting Groups and Room Mapping.
 5. Optional: obtain Star4000 fonts from [TWC Classics](https://twcclassics.com/downloads.html), subject to their terms. Install original `Star4000.ttf`, `Star4000 Large.ttf`, `Star4000 Large Compressed.ttf` and `Star4000 Extended.ttf` in `/config/www/homestar-fonts/`. The existing fonts can be retained. No fonts are bundled; fallbacks work.
@@ -114,3 +116,7 @@ Replace `/config/www/homestar-4000.js` and change the existing module resource U
 - Sports team logo/name separation increases; text scales up as the displayed row count decreases, capped to protect layout. Dense ten-team baseline retained.
 - Entity section navigation remains sticky where the host scrolling layout supports it, with a fixed back-to-top button as a fallback.
 - Modern Habitat (Concept B) is the preferred future design direction; no modern theme implementation yet.
+
+## v1.7.0 — LCARS shortcut and project branding
+
+Replace only `/config/www/homestar-4000.js` and change the existing resource URL to `/local/homestar-4000.js?v=1.7.0`. The LCARS shortcut now centers its native HA icon independently of the ticker text baseline. WeatherStar alignment, the chosen dashboard/icon, sports layouts, entity navigation and astronomy remain unchanged. `icon.png` is the approved official project artwork for the repository; it is not a required Home Assistant resource and does not replace the Cottage Dash shortcut.
