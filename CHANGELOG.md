@@ -1,9 +1,11 @@
 # Changelog
 
-## 2.0.0 — release candidate (not yet a published release)
+## 1.9.0 — testing candidate (stable v2.0.0 deferred)
+
+- Approved MIT source license (Dan Upshaw), project credits, third-party notices and explicit nonredistribution consent.
 
 - Optional WeatherStar asset status and explicit personal-use installation via Companion, plus upstream WOFF support.
-- Marketplace dashboard metadata and graphical six-view dashboard strategy with discovery.
+- Marketplace dashboard metadata and graphical seven-view dashboard strategy including Credits with discovery.
 - Camera, media and calendar discovery requires explicit opt-in; existing selections and per-user/device settings retain their original storage namespace.
 - Supports optional HomeStar Companion cached ESPN relay, legacy REST command, TeamTracker and direct ESPN.
 - Generic weather discovery replaces the previous location-specific fallback; no thermostat required for new homes.
