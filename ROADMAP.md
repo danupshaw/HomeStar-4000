@@ -1,6 +1,6 @@
 # The Home Channel / HomeStar 4000+ roadmap
 
-Baseline: v1.5.0 candidate. User confirmed v1.4.0 rich media controls, sorting, sports links, relay + TeamTracker and improved LCARS; remaining visual refinements addressed below. v1.3.0 user-confirmed: shared settings connected for their HA account; sports data for WNBA/NCAA, team logos and game links; lighting group editor; media additions. v1.2.0 user-confirmed iPhone swipe, fan/ticker animation, cameras and overflow, calendar, page ordering and basic sports data.
+Baseline: v1.6.0 candidate. User confirmed v1.5.0 sorting popup, entity navigation, sports spacing and page-size selection, source tooltip, rich media controls and dashboard/icon selectors; LCARS improved. User confirmed v1.4.0 rich media controls, sorting, sports links, relay + TeamTracker and improved LCARS; remaining visual refinements addressed below. v1.3.0 user-confirmed: shared settings connected for their HA account; sports data for WNBA/NCAA, team logos and game links; lighting group editor; media additions. v1.2.0 user-confirmed iPhone swipe, fan/ticker animation, cameras and overflow, calendar, page ordering and basic sports data.
 
 ## v1.4.0 implemented; live verification pending
 - Settings synchronization section at bottom; counts for shared/device categories and spaced rows; floating save/sync buttons on all five editors. Keep v1.3 per-user storage, device overrides, legacy migration, backup/export/restore, and best-effort conflict checks.
@@ -19,6 +19,11 @@ Baseline: v1.5.0 candidate. User confirmed v1.4.0 rich media controls, sorting, 
 - Media control density and responsive fitting, supported power controls, separate queue/media library panel with its own scrolling when needed. Native fallback retained.
 - Dashboard and icon dropdowns populated from HA dashboard registry plus common MDI icons; native picker where available, respect admin visibility, preserve existing paths and support registered custom icon prefixes.
 
+## v1.6.0 — implemented; live verification pending
+- Center ticker shortcut in its full terminal segment; add sports logo/name gap and adaptive typography based on the number of visible teams. Preserve dense ten-team readability.
+- Freeze Entities navigation at the top of the scrolling view; include a fixed Back to top fallback.
+- Astronomy on Current Weather: HA moon phase or local calculation, estimated illuminated percentage, next sunrise/sunset using the selected weather location, phase-appropriate icons and local GIFs where applicable. Retain motion preferences and unavailable-data handling. Validate custom fonts and real HA icon alignment, sticky behavior, and solar times on installed clients.
+
 ## Still to verify live
 - Test per-user HA preference persistence across Mac, iPhone Companion and Android Fully Kiosk, non-admin login isolation, browser-data clearing, restart, and local scopes. Atomic compare-and-swap is not available in the frontend API; strengthen concurrency if a server integration is needed.
 - Verify actual sports fallback and live updates, more league coverage, long team names and links, 10-row classic layout with original font, camera/media order persistence, floating save at scroll positions, weather asset installation, and capability-dependent media controls. No live configuration/device writes by the development session.
@@ -27,8 +32,8 @@ Baseline: v1.5.0 candidate. User confirmed v1.4.0 rich media controls, sorting, 
 - Dedicated sports game-detail popup with sport-specific live graphics, clock/period, possession/field position, baseball bases, records, standings and broadcast details as supported.
 - Rich camera-detail popup: actual snapshot freshness, availability, motion/person/vehicle detection, recording status, manual refresh, HD/SD and full-screen live view; optional doorbell/motion slideshow interruption. Avoid unnecessary continuous streaming.
 - More sophisticated LCARS subsystem graphics, distinct layouts, Master Systems Display and additional themes.
-- Moon phases: optional astronomy section or weather-page tile/ticker using HA moon phase entity or accurately computed local phase. Map the existing First-Quarter.gif, Full-Moon.gif, Full-Moon-Degraded.gif, Last-Quarter.gif and New-Moon.gif in the personal weather folder; do not invent waxing/waning crescent or gibbous icons. Review appropriate phase mapping and asset rights; no redistribution.
-- Modern Home Assistant theme: sleek dark/light variants with rounded Bubble Card-inspired navigation, Mushroom-style state chips, restrained glass/flat surfaces, generous but efficient spacing, native HA icons and typography; keep all page data and controls, per-device theme preferences, motion and kiosk support. Provide concept designs before implementation.
+- Astronomy enhancements if desired: moonrise/moonset, more precise ephemeris and optional detailed page. Existing moon/solar summary is in v1.6.0. No asset redistribution.
+- Modern Home Assistant theme: use Modern Habitat (Concept B) as preferred design direction; explore Material You/Material Rounded, Mushroom and other HACS community inspiration. Sleek dark/light variants with rounded Bubble Card-inspired navigation, Mushroom-style state chips, restrained glass/flat surfaces, generous but efficient spacing, native HA icons and typography; keep all page data and controls, per-device theme preferences, motion and kiosk support. Provide concept designs before implementation.
 - Native Apple TV (tvOS) edition with Siri Remote navigation.
 - Optional background music (decision deferred).
 - Prioritize Marketplace/HACS-compatible packaging and versioned releases so users can install and update HomeStar through their HA marketplace after GitHub updates, without manual JS copying. Validate repository visibility/authentication, supported release metadata/tags, resource cache invalidation, rollback, migration from manual installs, and asset licensing. Existing installations retain preferences. Do not publish private config.

@@ -1,3 +1,13 @@
+# HomeStar 4000+ v1.6.0 — test report
+
+Base: v1.5.0 commit b8d37ee7ea01861029df755a65b1e3bd235b803c.
+
+- JavaScript syntax: PASS.
+- Existing five suites (smoke, v120, v130, v140, v150): PASS.
+- v160: PASS — HA phase sensor and astronomical fallback at known new/full moon dates, local and remote solar location behavior, unavailable solar data, landscape and portrait weather layouts, shortcut bounding-box centering, adaptive sports typography, increased logo gap, sticky entity navigation and back-to-top behavior.
+
+Read-only inspection confirmed the HA moon-phase sensor; no live device or configuration changes. Tests use simulated HA data, fallback fonts, and mock icon elements. Real HA icon geometry, host scrolling behavior, installed GIFs and iOS/Android display remain to be verified. Lunar illumination is a low-order approximation, not precision astronomical ephemeris. The modern theme remains planned.
+
 # HomeStar 4000+ v1.5.0 — test report
 
 Base: verified GitHub v1.4.0 commit d4b3c648c6038e641a9e37e8e1a77636f6c1d936, JS blob cbe1a9e70a000694dd8b4d63678014a572c6644b.

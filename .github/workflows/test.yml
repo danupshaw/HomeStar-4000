@@ -21,3 +21,4 @@ jobs:
 
       - run: python tests/v140.py
       - run: python tests/v150.py
+      - run: python tests/v160.py

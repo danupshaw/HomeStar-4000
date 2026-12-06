@@ -102,4 +102,15 @@ Replace only `/config/www/homestar-4000.js`, then change the existing module res
 - Dashboard shortcut: choose existing dashboards by name and select from their configured icons and common MDI choices, with the native HA icon picker when loaded. Existing valid saved paths are preserved. Selecting a dashboard suggests its icon (including installed custom namespaces).
 - Existing local weather GIFs, HA preferences, ESPN relay and TeamTracker fallback are retained.
 
-The modern theme, moon phase display and Marketplace/HACS installation/update packaging are planned, not included in this release.
+The modern theme and Marketplace/HACS installation/update packaging are planned, not included in this release. Moon information is implemented in v1.6.0 below.
+
+
+## v1.6.0 — astronomy and visual refinements
+
+Replace `/config/www/homestar-4000.js` and change the existing module resource URL to `/local/homestar-4000.js?v=1.6.0`. Keep local weather assets, settings and the existing relay. No YAML changes or HA restart.
+
+- Current Weather includes moon phase, approximate illuminated percentage, and the next sunrise and sunset (with weekday when not today). The local moon phase uses a valid HA moon sensor when available; otherwise the phase is calculated locally. Illumination is an estimate from a low-order geocentric orbital model, not an exact ephemeris. Solar times use the configured local sun entity or the remote weather location's solar times; unavailable values remain blank/dashes. Existing local moon GIFs are used for matching principal phases in the classic theme when animations are enabled; built-in phase graphics cover other phases and missing assets.
+- The ticker shortcut occupies the entire final segment of the footer, with its icon centered horizontally and vertically.
+- Sports team logo/name separation increases; text scales up as the displayed row count decreases, capped to protect layout. Dense ten-team baseline retained.
+- Entity section navigation remains sticky where the host scrolling layout supports it, with a fixed back-to-top button as a fallback.
+- Modern Habitat (Concept B) is the preferred future design direction; no modern theme implementation yet.
