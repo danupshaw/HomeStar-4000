@@ -9,3 +9,7 @@ Targeted history review: all eight v1.0–v1.7 release-branch application JS and
 Remaining gates: official validation results, license/asset-rights review, installation and update tests on supported live HA, non-admin permission review, public screenshots using simulated data. Do not publish stable until verified.
 
 Additional local browser test `v200_assets.py`: PASS; verifies no download on open, check-only action, explicit consent, admin gating, status and consent reset. Live Companion call and original asset rendering remain unverified.
+
+## v1.9.0 changes
+
+Credits view, explicit consent and license changes committed; previous browser results apply to the earlier candidate only. Rerun tests and verify live HA before stable v2.0.0.
