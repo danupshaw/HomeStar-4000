@@ -72,7 +72,7 @@ with sync_playwright() as pw:
  page.evaluate('savePrefs({entities:{...hsPrefs(base).entities,calendars:[]}})');assert 'NO CALENDAR SELECTED' in page.locator('homestar-4000 .body').inner_text()
  # Full dense grids and pagination, both orientations.
  page.evaluate('go("media")');assert page.locator('.media-tile').count()==12;assert 'Album title' in page.locator('.media-tile').first.inner_text();assert 'PLAYING' in page.locator('.media-tile').first.inner_text()
- page.wait_for_timeout(400);page.locator('.media-tile').first.click();assert page.evaluate('events.at(-1)')==media[0]
+ page.wait_for_timeout(400);page.locator('.media-tile').first.click();assert page.locator('.hs-media-detail').count()==1;page.get_by_role('button',name='Native HA controls').click();assert page.evaluate('events.at(-1)')==media[0]
  assert page.locator('[data-command="tile-next"]').count()==0
  page.evaluate('go("cameras")');assert page.locator('.camera-tile').count()==12;assert '3 minutes' in page.locator('.tile-footer').inner_text();page.locator('.camera-tile').first.click();assert page.evaluate('events.at(-1)')==cameras[0]
  page.locator('[data-command="tile-next"]').click();assert page.locator('.camera-tile').count()==2;page.locator('[data-command="tile-prev"]').click()

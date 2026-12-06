@@ -1,13 +1,13 @@
-# HomeStar v1.3.0 verification
+# HomeStar 4000+ v1.4.0 — test report
 
-Local validation in Chromium using simulated HA and ESPN data, not a live HA login or device control.
+Built from GitHub release/v1.3.0 JS blob `1a41eb42d2ea5cabaade6800973d119879a92fbf`.
 
-- Node JavaScript syntax check: passed.
-- Generic smoke suite: passed.
-- Previous v1.2 regression suite, with expectations updated for the changed grids/score formatting: passed. Motion, swipe, calendar, media/camera selection and overflow, lighting edits, page selection, sports/relay and LCARS retained.
-- v1.3 suite: passed. Authenticated mock per-user store; separate Alice/Bob data; same-account restoration without browser data; explicit legacy import, conflict preservation, per-category device-only overrides, returning to shared scope, detection of an intervening remote save, 18-player grid and overflow, title scrolling, 8-team grid and overflow, full year, score labels, link and logo element, team order, LCARS navigation, mocked WNBA/NCAA directory and season-type fallbacks, live score state.
-- Rendered screenshots reviewed; tightened dense landscape rows to eliminate observed top/bottom clipping. Browser previews use simulated values/fallback fonts and no real camera artwork.
+Local tests (Chromium/Playwright mock HA, not actual device actions):
+- `node --check homestar-4000.js`: PASS.
+- `tests/smoke.py`: PASS (updated expected media popup and optional page behavior).
+- `tests/v120.py`: PASS (original controls, selectors, calendar, cameras/media overflow, lighting editor, sports/relay, motion and swipe; updated native media fallback test).
+- `tests/v130.py`: PASS (migration, account isolation, device scope, conflict rejection, dense media and sports; expected ten classic landscape sports rows).
+- `tests/v140.py`: PASS (sync counts/placement; shortcut discovery, disable/re-enable, icon; ordered media and cameras and real pointer drag; floating save presence; mocked next/volume, MA queue and nested browse; opt-in active media; 10-team grid/team links; sports pointer reorder; relay preference, TT fallback, recovery and stale rejection; LCARS curved elbows, real thermal state, light bullets removed; motion-off fallback).
+- Rendered landscape sports and LCARS and media popup previews inspected; no bundled fonts (tests use fallback fonts) or real sports results.
 
-Limitations: HA frontend user-data API is verified in upstream source but no live read/write under your login was performed. The API does not offer atomic compare-and-swap. Migration requires explicit import on your preferred browser. Actual iOS/Android render and native dialogs, real ESPN schedules and logo downloads, live-game refresh, cross-device persistence and HA restart remain to verify. The ESPN endpoints were not accessible via the research tool; reason not established. No claim of a confirmed provider fix for missing WNBA/NCAA results.
-
-No live HA settings or devices were changed.
+Limitations: live Home Assistant browser execution and actual commands were not run; read-only inspection confirmed existing TeamTracker fields and Music Assistant get_queue action schema. User must verify capability-dependent features, real HA dashboard discovery, synchronization and mobile behavior. Optional original weather GIFs require a local asset pack (personal-use terms); the pack was not redistributed or rendered in this test. Eight sports rows remain for portrait/LCARS and unusually long team names to preserve size and readability. Detailed sports/camera popups, full LCARS master system schematic, and GUI relay provisioning are deferred. Some data-driven LCARS indicators depend on exposed HA attributes and registry metadata. No live HA config, entities, automations or devices changed.

@@ -11,7 +11,7 @@ A full-screen rotating interactive Home Assistant dashboard inspired by classic 
 | Fans | Animated icons, on/off, speed and native controls |
 | Doors & Locks | Open doors, unlocked locks and unavailable security sensors; status only |
 | Calendar | Select multiple calendars, 1–5 days including today, timed/all-day events and calendar-source labels |
-| Now Playing | Up to 18 players per set, artwork, track, artist, album and status; tap for native controls |
+| Now Playing | Up to 18 players per set, artwork, track, artist, album and status; tap for detailed playback controls with native fallback |
 | Cameras | Up to 12 cameras per set, three-minute snapshot buckets, native live dialog where supported |
 | Sports Scores | Selected teams, last completed game and next scheduled game with dates, opponents and available scores |
 | Current Weather | Location, animated icon, temperature, wind, humidity, dew point, visibility and pressure where available |
@@ -19,14 +19,14 @@ A full-screen rotating interactive Home Assistant dashboard inspired by classic 
 ## Installation
 
 1. Copy `homestar-4000.js` to `/config/www/` using File Editor or Studio Code Server. For a new install, create the `www` folder if necessary.
-2. In Settings > Dashboards > Resources, register `/local/homestar-4000.js?v=1.3.0` as a JavaScript module. On upgrade, edit the existing resource (do not duplicate it); remove leading/trailing whitespace.
+2. In Settings > Dashboards > Resources, register `/local/homestar-4000.js?v=1.4.0` as a JavaScript module. On upgrade, edit the existing resource (do not duplicate it); remove leading/trailing whitespace.
 3. For a new dashboard, use the included `dashboard.example.yaml` in its Raw configuration editor. This generic example uses illustrative entity IDs: replace these, or choose actual entities in Entities. The main card requires `climate` and `rooms` (an empty room array is allowed). The main card, Entities, Lighting Groups and Room Mapping views share the same base configuration. Keep `swipe_nav: {enable: false}` at dashboard root to disable the installed swipe-navigation extension for this dashboard only.
 4. Save and refresh Home Assistant. Six dashboard views are included: HomeStar, Settings, Entities, Sports, Lighting Groups and Room Mapping.
 5. Optional: obtain Star4000 fonts from [TWC Classics](https://twcclassics.com/downloads.html), subject to their terms. Install original `Star4000.ttf`, `Star4000 Large.ttf`, `Star4000 Large Compressed.ttf` and `Star4000 Extended.ttf` in `/config/www/homestar-fonts/`. The existing fonts can be retained. No fonts are bundled; fallbacks work.
 
-## Upgrade from v1.1.0 or v1.2.0
+## Upgrade from v1.1.0, v1.2.0 or v1.3.0
 
-Back up the current JS and dashboard raw YAML. Replace JS and update the resource URL to `/local/homestar-4000.js?v=1.3.0`. Only if upgrading from v1.1.0, update dashboard YAML with the two editor views, using the same base configuration. If v1.2 is installed, retain your existing YAML. Existing single-calendar `calendar` remains supported; optional `calendars` and `calendar_days` override it. Defaults remain three days. Existing v1.2 preferences remain in the old browser storage until you explicitly import them from Settings → Settings synchronization. Upgrade your primary device first. Do not clear site data before import. Shared settings are stored by Home Assistant per authenticated user; see migration below. Camera/media/calendar changes now save immediately. Other entity edits require Save changes. No changes to HA devices or automations are made on install. Rollback: restore the prior JS/YAML and resource URL, using a cache-busting query value if needed.
+Back up the current JS and dashboard raw YAML. Replace JS and update the resource URL to `/local/homestar-4000.js?v=1.4.0`. Only if upgrading from v1.1.0, update dashboard YAML with the two editor views, using the same base configuration. If v1.2 or v1.3 is installed, retain your existing YAML. Existing single-calendar `calendar` remains supported; optional `calendars` and `calendar_days` override it. Defaults remain three days. Existing v1.2 preferences remain in the old browser storage until you explicitly import them from Settings → Settings synchronization. Upgrade your primary device first. Do not clear site data before import. Shared settings are stored by Home Assistant per authenticated user; see migration below. Camera/media/calendar changes now save immediately. Other entity edits require Save changes. No changes to HA devices or automations are made on install. Rollback: restore the prior JS/YAML and resource URL, using a cache-busting query value if needed.
 
 ## Use
 
@@ -76,3 +76,17 @@ Writes are queued, compared with the most recently fetched server value before w
 - Lighting editor: explicit create/import choices, labeled native group picker and member selection; save after editing.
 - LCARS: curved/segmented rail accents, active subsystem pulse, color-specific panel and header refinements.
 - Accented Latin characters and non-ASCII punctuation use a system fallback font rather than the incomplete Star4000 font.
+
+
+## v1.4.0 upgrade notes
+
+For a working v1.3.0 installation, replace **only** `/config/www/homestar-4000.js` with the new JavaScript file (starts with `/* HomeStar 4000+ v1.4.0`), change the existing module resource to `/local/homestar-4000.js?v=1.4.0` with no whitespace, then refresh. Do not paste YAML into the JS file. No HA restart, relay reinstallation or dashboard YAML replacement required. Keep existing browser site data; v1.3 shared settings remain in place.
+
+- Settings synchronization moved to bottom; shared/device counts, spaced rows, floating Save/Sync on settings views. Camera/media and sports selections and orders save immediately; other editor drafts still require Save.
+- Drag or arrow reorder selected media players, cameras and teams. Classic sports layout can show 10 teams with the same fonts, 8 in portrait/LCARS or unusually long-name layouts; team clubhouse links. Relay first, matched TeamTracker fallback, direct ESPN fallback, stale cache. Tooltip shows last successful update.
+- Detailed Now Playing controls, conditional on advertised media-player features. Select an actual Music Assistant speaker entity for Music Assistant queue retrieval, where installed. Browse the returned media tree and play items when the player permits it. Native HA controls remain available. Enable optional Active Player in slideshow settings if desired.
+- LCARS curved elbows, subsystem palettes and reactive thermal, fan, lighting, calendar, camera, media, sports and weather indicators.
+- Dashboard shortcut follows the ticker page number. Settings → Dashboard shortcut: choose an internal path and icon (native MDI); a unique home-heart dashboard can be discovered automatically via HA. Set empty path to disable.
+- Optional authentic weather animations: see [Weather assets](docs/WEATHER-ASSETS.md). Personal-use assets are not bundled.
+
+References for new media features: https://www.home-assistant.io/integrations/media_player/ ; https://www.home-assistant.io/actions/music_assistant.get_queue/ ; https://www.home-assistant.io/actions/media_player.browse_media/ ; https://www.home-assistant.io/actions/media_player.play_media/ . Test limitations are in [TEST-REPORT.md](TEST-REPORT.md).

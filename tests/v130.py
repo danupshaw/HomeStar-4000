@@ -9,7 +9,7 @@ for cfg in (configs[0],configs[2],configs[4],configs[5]):cfg.update(media_player
 states={i:{'entity_id':i,'state':'playing','attributes':{'friendly_name':'Café '+str(n),'media_title':'An exceptionally long song title for horizontal scrolling and visibility '+str(n),'media_artist':'Artist','media_album_name':'Album'}} for n,i in enumerate(ids)}
 states.update({i:{'entity_id':i,'state':'idle','attributes':{'friendly_name':'Camera '+str(n),'entity_picture':'/api/camera_proxy/'+i}} for n,i in enumerate(cams)})
 now=datetime.datetime.now(datetime.timezone.utc); y=now.year
-teams=[{'league':'football/nfl','id':str(i),'name':'Team '+str(i)} for i in range(1,10)]
+teams=[{'league':'football/nfl','id':str(i),'name':'Team '+str(i)} for i in range(1,12)]
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or None,args=['--no-sandbox']); page=browser.new_page(viewport={'width':1150,'height':740}); errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.set_content(''.join(f'<{tag} style="display:{"block" if i==0 else "none"}"></{tag}>' for i,tag in enumerate(['homestar-4000','homestar-4000-settings','homestar-4000-entities','homestar-4000-sports-settings','homestar-4000-light-groups','homestar-4000-room-mapping'])))
@@ -53,7 +53,7 @@ with sync_playwright() as p:
   page.screenshot(path=f'/tmp/hs130-media-{w}.png')
  # Sports parser: event links, logo, explicit team/opponent labels and full year.
  page.evaluate('''()=>{const date=new Date(Date.now()-86400000).toISOString();for(const t of c.prefs.sports_teams){const event={id:'12345678',date,links:[{rel:['summary'],href:'https://www.espn.com/nfl/game/_/gameId/12345678'}],competitions:[{status:{type:{completed:true,state:'post',description:'Final'}},competitors:[{team:{id:t.id,abbreviation:'ATL',logo:'https://a.espncdn.com/i/teamlogos/nfl/500/atl.png'},score:{value:21}},{team:{id:'op',abbreviation:'OPP',shortDisplayName:'Opponent'},score:{value:14}}]}]};hsSportCache.set(t.league+'/'+t.id,{at:Date.now(),data:hsSportsGames([event],t.id)});}}''')
- page.set_viewport_size({'width':1150,'height':740});page.evaluate('go("sports")');assert page.locator('.sports-row').count()==8;assert 'ATL 21 - OPP 14' in page.locator('.sports-row').first.inner_text();assert str(y) in page.locator('.sports-row').first.inner_text();assert page.locator('.team-logo').count()==8;assert page.locator('.sports-link').first.get_attribute('href').startswith('https://www.espn.com/')
+ page.set_viewport_size({'width':1150,'height':740});page.evaluate('go("sports")');assert page.locator('.sports-row').count()==10;assert 'ATL 21 - OPP 14' in page.locator('.sports-row').first.inner_text();assert str(y) in page.locator('.sports-row').first.inner_text();assert page.locator('.team-logo').count()==10;assert page.locator('.sports-link').first.get_attribute('href').startswith('https://www.espn.com/')
  page.screenshot(path='/tmp/hs130-sports.png');page.locator('[data-command="tile-next"]').click();assert page.locator('.sports-row').count()==1
  page.evaluate('show(3)');page.get_by_role('button',name='Move Team 2 up').click();page.wait_for_function('!hsSync.pending && !hsSync.loading');assert page.evaluate('c.prefs.sports_teams[0].name')=='Team 2'
  page.evaluate('hsSave({...hsPrefs(base),theme:"lcars"})');page.wait_for_function('!hsSync.pending && !hsSync.loading');page.evaluate('go("climate")');page.screenshot(path='/tmp/hs130-lcars.png');assert page.locator('.lcars-rail button').count()==9
@@ -65,5 +65,5 @@ with sync_playwright() as p:
  page.evaluate("""()=>{const t=c.prefs.sports_teams[0],e=hsSportCache.get(t.league+'/'+t.id);e.data.live={...e.data.last,completed:false,state:'in',detail:'Q3',score:'33',opScore:'30'};c.render();}""")
  assert 'LIVE' in page.locator('.sports-row').first.inner_text() and 'ATL 33 - OPP 30' in page.locator('.sports-row').first.inner_text()
  assert not errors,errors
- print('PASS: user isolation, legacy import, cross-device shared data, local scope, shared scope, conflict rejection, 18 media, 8 sports, labeled scores, links, logos, order, LCARS')
+ print('PASS: user isolation, legacy import, cross-device shared data, local scope, shared scope, conflict rejection, 18 media, 10 sports, labeled scores, links, logos, order, LCARS')
  browser.close()

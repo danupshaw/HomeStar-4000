@@ -52,6 +52,7 @@ with sync_playwright() as pw:
     page.evaluate("c.page=c.pageIds.indexOf('media');c.render();c.paused=true;c.restart()")
     assert 'Demo track' in page.locator('.media-tile').inner_text()
     page.locator('.media-tile').click()
+    page.get_by_role('button',name='Native HA controls').click()
     assert page.evaluate('events.at(-1)') == 'media_player.demo'
     page.evaluate("c.page=c.pageIds.indexOf('cameras');c.render()")
     page.locator('.camera-tile').click()
@@ -62,7 +63,7 @@ with sync_playwright() as pw:
     page.locator('[aria-label="Enable cameras"]').uncheck()
     assert 'cameras' not in page.evaluate('c.pageIds')
     page.locator('[aria-label="Move weather up"]').click()
-    assert page.evaluate('c.prefs.page_order.at(-2)') == 'weather'
+    assert page.evaluate('c.prefs.page_order.indexOf("weather")<c.prefs.page_order.indexOf("sports")')
     # Exercise a real mouse drag on the pointer-capture handle, not just arrow ordering.
     grip=page.locator('[aria-label="Drag fans"]');grip.scroll_into_view_if_needed()
     target=page.locator('[aria-label="Drag lights"]');target.scroll_into_view_if_needed()
