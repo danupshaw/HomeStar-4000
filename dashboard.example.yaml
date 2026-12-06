@@ -202,3 +202,9 @@ views:
       entity: fan.living_room
     cameras: []
     media_players: []
+- title: Credits
+  path: credits
+  icon: mdi:information-outline
+  type: panel
+  cards:
+  - type: custom:homestar-4000-credits
