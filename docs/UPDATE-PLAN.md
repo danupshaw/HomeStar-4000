@@ -1,15 +1,7 @@
-# Proposed simplified updates — future, not implemented in v1.1.0
+# Marketplace releases and upgrades
 
-## Goal
-Install the custom frontend resource once, then get stable releases through the normal Home Assistant Marketplace/HACS update workflow where supported, without repeatedly copying JS, editing the resource URL or replacing dashboard YAML.
+Version 2.0 adds Marketplace metadata and a dashboard strategy. Follow the README migration instructions to preserve existing dashboards and per-user settings.
 
-## Release pipeline
-- Source repository uses stable tagged versions and release notes. CI checks JS syntax and runs Chromium tests with mock HA data and service calls before a release is published.
-- Publish a versioned compiled single-file custom card plus generic example config. Keep personal entity choices and location in local browser settings or private dashboard configuration.
-- Package the repository as a compatible frontend custom-card repository after checking current Marketplace/HACS documentation and licensing. Register the resource once; supported versioned resource URLs should cause a fresh browser fetch on update.
-- Keep stable and optional test releases separate. Update notifications are desirable by default; automatic installation should be opt-in only after compatibility checks and with a rollback mechanism.
-- Avoid overwriting existing dashboards or localStorage on code-only upgrades. When a schema change is needed, migrate preferences with a versioned migration and document any new dashboard view or configuration keys. Retain a previous known-good JS and configuration.
-- A future one-click export/import of preferences would make migrations and multi-device setup simpler. A user can restore a prior release without losing their customized selections.
+Stable publication is gated on live installation/upgrade testing, Marketplace validation, security review and owner approval of source/asset licensing. After these are complete, add the approved LICENSE, update the release status in README and CHANGELOG, and use the **Draft verified release** GitHub Actions workflow on main. It creates a draft, which the maintainer reviews and publishes. The dashboard release attaches the standalone JS; the Companion is installed from its versioned repository tree. Keep older releases for rollback. No catalog request is part of this workflow.
 
-## Status
-The local Git bundle includes an initial CI workflow and tags; no remote repository, hosted releases, Marketplace listing, automated updater, or settings export/import exists yet. Native HA frontend refresh may still be required after updating a resource. No automatic installation is enabled by this release.
+For users who add the repository from a link, Marketplace checks GitHub for updates; a GitHub connection may be required. Do not enable automatic installation by default.
