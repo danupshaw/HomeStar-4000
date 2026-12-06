@@ -1,10 +1,12 @@
 # The Home Channel / HomeStar 4000+
 
+**Your home information channel.** Created by [Dan Upshaw](https://github.com/danupshaw), developed with OpenAI ChatGPT. [Credits](CREDITS.md).
+
 <img src="icon.png" alt="The Home Channel" width="160">
 
-**Your home, your information, your channel.** HomeStar turns Home Assistant into a full-screen, interactive information channel for a wall tablet, browser or kiosk. It includes a retro weather-broadcast theme and an LCARS-inspired theme, with no required backend, separate server or paid subscription.
+**Your home information channel.** HomeStar turns Home Assistant into a full-screen, interactive information channel for a wall tablet, browser or kiosk. It includes a retro weather-broadcast theme and an LCARS-inspired theme, with no required backend, separate server or paid subscription.
 
-> **v2.0.0 release candidate.** Code and packaging are prepared; live Marketplace installation, upgrade, real HA permissions and Companion setup must be verified before the stable release is published. This is an independent community project, not officially reviewed by Home Assistant or affiliated with ESPN, The Weather Channel, or Star Trek. It is not submitted to the default Marketplace catalog.
+> **v1.9.0 testing candidate.** Code and packaging are prepared; live Marketplace installation, upgrade, real HA permissions and Companion setup must be verified before the stable release is published. This is an independent community project, not officially reviewed by Home Assistant or affiliated with ESPN, The Weather Channel, or Star Trek. It is not submitted to the default Marketplace catalog.
 
 [![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=danupshaw&repository=HomeStar-4000&category=plugin)
 
@@ -30,7 +32,7 @@
 | Sports Scores | Team logos, last/next/live games, ESPN links, configurable 1–10 teams per set |
 | Current Weather | Animated conditions, solar times, moon phase and estimated illumination |
 
-Customize page order, slideshow timing, theme, ticker, navigation shortcut and entity selections through the six dashboard views. An optional Active Player screen is disabled by default. Preferences are saved per HA user with opt-in device-specific overrides. All controls depend on the capabilities and permissions exposed by Home Assistant.
+Customize page order, slideshow timing, theme, ticker, navigation shortcut and entity selections through the seven dashboard views. An optional Active Player screen is disabled by default. Preferences are saved per HA user with opt-in device-specific overrides. All controls depend on the capabilities and permissions exposed by Home Assistant.
 
 ## Install from a repository link (HA 2026.11 or later)
 
@@ -46,7 +48,7 @@ If the Community dashboard tile is missing after reload, verify the resource exi
 
 **Keep the original dashboard; do not create a replacement unless you want one.** Export HomeStar settings on every device with local overrides, back up the dashboard's raw YAML and the installed JavaScript file, and record the existing resource URL. The storage keys and card types have not changed. A strategy-generated dashboard uses the same per-account preferences; it is not a separate profile.
 
-Remove the old `/local/homestar-4000.js?...` resource (not the backup file) before installing the Marketplace package. Do not load both copies: custom-element registration is browser-wide and the older module can win. Install through Marketplace, reload, and verify all six original views and settings. Do not clear site data or restore defaults during migration. Previously saved server settings and device preferences are retained. Users upgrading from v1.2 and earlier should import previous browser settings explicitly from Settings → Settings synchronization, before clearing browser data. Do not overwrite existing shared categories with legacy settings.
+Remove the old `/local/homestar-4000.js?...` resource (not the backup file) before installing the Marketplace package. Do not load both copies: custom-element registration is browser-wide and the older module can win. Install through Marketplace, reload, and verify all six original views and Credits (in Settings or the new strategy) and settings. Do not clear site data or restore defaults during migration. Previously saved server settings and device preferences are retained. Users upgrading from v1.2 and earlier should import previous browser settings explicitly from Settings → Settings synchronization, before clearing browser data. Do not overwrite existing shared categories with legacy settings.
 
 Rollback: remove the Marketplace resource/package, restore the manual resource and previous JS with a new cache-busting suffix, restore dashboard YAML only if changed, then reload. A backup/export is especially important for per-device overrides. Do not delete or edit HA internal storage files. Once published releases exist, Marketplace can install another available version; older release branches are not formal releases.
 
@@ -56,7 +58,7 @@ The dashboard prefers `homestar_companion.espn_request`, then an existing `rest_
 
 ## Appearance and optional local graphics
 
-HomeStar includes built-in CSS/SVG and system-font fallbacks. The original WeatherStar fonts and GIFs are not included. For private personal use, an administrator can opt in to direct upstream downloads in Settings → Optional WeatherStar assets using the configured Companion. No assets are downloaded by default. Existing local copies are preserved. See [optional asset instructions and terms](docs/WEATHER-ASSETS.md). Do not redistribute restricted assets. The LCARS-inspired presentation is independently authored; no original Star Trek artwork or sounds are bundled. Modern Habitat and Liquid Glass-inspired themes are future work.
+HomeStar includes built-in CSS/SVG and system-font fallbacks. The original WeatherStar fonts and GIFs are not included. For private personal use only, with explicit agreement not to redistribute or incorporate assets into any publicly released project, an administrator can opt in to direct upstream downloads in Settings → Optional WeatherStar assets using the configured Companion. No assets are downloaded by default. Existing local copies are preserved. See [optional asset instructions and terms](docs/WEATHER-ASSETS.md). Do not redistribute restricted assets. The LCARS-inspired presentation is independently authored; no original Star Trek artwork or sounds are bundled. Modern Habitat and Liquid Glass-inspired themes are future work.
 
 ## Privacy and security
 
@@ -69,4 +71,4 @@ HomeStar uses the authenticated HA frontend; no long-lived token, public HA endp
 - `node --check homestar-4000.js`; run `python tests/v200.py` and the other browser test suites (Playwright + PyYAML + Chromium).
 - Minimum intended Marketplace version: HA 2026.11.0; actual supported versions depend on the live release test matrix. Manual installation remains possible using the JS and the generic example, but earlier HA versions are not supported by the v2 Marketplace release.
 
-The proposed source-code license is MIT; owner approval and asset-rights review are required before stable release. See [proposed license](docs/PROPOSED-LICENSE.txt). Project artwork and third-party assets are not included in that proposal. No catalog endorsement is implied.
+Original software is licensed under [MIT](LICENSE), copyright © 2026 Dan Upshaw. See [Credits](CREDITS.md) and [third-party notices](THIRD-PARTY-NOTICES.md). Asset-rights review remains required before v2.0.0.
