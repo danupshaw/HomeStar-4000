@@ -37,7 +37,8 @@ Baseline: v1.7.0 candidate. User confirmed v1.6 sports typography, entity naviga
 - Rich camera-detail popup: actual snapshot freshness, availability, motion/person/vehicle detection, recording status, manual refresh, HD/SD and full-screen live view; optional doorbell/motion slideshow interruption. Avoid unnecessary continuous streaming.
 - More sophisticated LCARS subsystem graphics, distinct layouts, Master Systems Display and additional themes.
 - Astronomy enhancements if desired: moonrise/moonset, more precise ephemeris and optional detailed page. Existing moon/solar summary is in v1.6.0. No asset redistribution.
-- Modern Home Assistant theme: use Modern Habitat (Concept B) as preferred design direction; prioritize UI Lovelace Minimalist as visual inspiration; do not use Material Rounded or Bubble theme as the visual foundation (user dislikes those themes). Explore Hemma (https://github.com/willsanderson/Hemma), Home Style (https://github.com/falcon2k16/home-style-theme), Nordic (https://github.com/coltondick/nordic-theme-main) and iOS Themes (https://github.com/basnijholt/lovelace-ios-themes) as alternative visual references. Sleek dark/light variants, understated rounded navigation, restrained glass/flat surfaces, generous but efficient spacing, native HA icons and typography; keep all page data and controls, per-device theme preferences, motion and kiosk support. Provide concept designs before implementation.
+- Modern Habitat (Concept B): preferred modern Home Assistant theme, drawing on Hemma and UI Lovelace Minimalist. User likes Hemma; do not use Home Style, Nordic, earlier iOS Themes, Material Rounded or Bubble theme as the visual foundation. Keep efficient layouts, restrained rounded surfaces, native HA icons, light/dark variants and existing slideshow, controls, per-device preferences, motion and kiosk support. Provide design concepts before implementation.
+- Separate iOS Liquid Glass-inspired theme: explore translucent layered surfaces, background blur/refraction-like effects, floating navigation, legibility over varied backgrounds and light/dark variants. Preserve functionality and provide reduced-motion/transparency and low-performance fallbacks for older kiosk devices. Avoid copying proprietary Apple assets; validate browser/WebView support. Design concepts before implementation.
 - Native Apple TV (tvOS) edition with Siri Remote navigation.
 - Optional background music (decision deferred).
 - Prioritize Marketplace/HACS-compatible packaging and versioned releases so users can install and update HomeStar through their HA marketplace after GitHub updates, without manual JS copying. Validate repository visibility/authentication, supported release metadata/tags, resource cache invalidation, rollback, migration from manual installs, and asset licensing. Existing installations retain preferences. Do not publish private config.
@@ -50,7 +51,8 @@ Baseline: v1.7.0 candidate. User confirmed v1.6 sports typography, entity naviga
 - Acceptance: enable relay without hand-editing YAML, no unsolicited configuration changes or broad network proxy permissions.
 
 ## Future themes
-- Modern Home Assistant — Modern Habitat, UI Lovelace Minimalist-inspired (planned)
+- Modern Home Assistant — Modern Habitat, Hemma and UI Lovelace Minimalist-inspired (planned)
+- iOS Liquid Glass-inspired (planned, separate theme)
 - WeatherStar-inspired (existing default)
 - Star Trek: TNG LCARS (fourth iteration; continuing refinement)
 - The Lord of the Rings
