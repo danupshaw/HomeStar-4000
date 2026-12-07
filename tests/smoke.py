@@ -6,7 +6,9 @@ import os
 
 ROOT = Path(__file__).resolve().parents[1]
 views = yaml.safe_load((ROOT / 'dashboard.example.yaml').read_text())['views']
-cfg, settings, entities, sports, groups, mapping = [v['cards'][0] for v in views]
+by_path = {v['path']: v['cards'][0] for v in views}
+assert by_path['credits']['type'] == 'custom:homestar-4000-credits'
+cfg, settings, entities, sports, groups, mapping = [by_path[p] for p in ('home', 'settings', 'entities', 'sports-settings', 'lighting-groups', 'room-mapping')]
 cfg['media_players'] = entities['media_players'] = ['media_player.demo']
 cfg['cameras'] = entities['cameras'] = ['camera.demo']
 states = {}

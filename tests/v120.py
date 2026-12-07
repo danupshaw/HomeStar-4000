@@ -3,7 +3,8 @@ from pathlib import Path
 import datetime, json, os, re, yaml
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
-base,settings,entities,sports,groups,mapping=[v['cards'][0] for v in yaml.safe_load((ROOT/'dashboard.example.yaml').read_text())['views']]
+by_path={v['path']:v['cards'][0] for v in yaml.safe_load((ROOT/'dashboard.example.yaml').read_text())['views']}
+base,settings,entities,sports,groups,mapping=[by_path[p] for p in ('home','settings','entities','sports-settings','lighting-groups','room-mapping')]
 # Make data deterministic and exercise migration from a previous version.
 media=[f'media_player.test_{i}' for i in range(1,13)]
 cameras=[f'camera.test_{i}' for i in range(1,15)]

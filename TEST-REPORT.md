@@ -13,3 +13,7 @@ Additional local browser test `v200_assets.py`: PASS; verifies no download on op
 ## v1.9.0 changes
 
 Credits view, explicit consent and license changes committed; previous browser results apply to the earlier candidate only. Rerun tests and verify live HA before stable v2.0.0.
+
+## CI maintenance (December 7, 2026)
+
+The observed smoke failure was a six-view fixture unpack after Credits became view seven; both known positional unpack tests now select fixtures by path. Marketplace validation reported missing GitHub repository topics in both repos. Full rerun and live verification remain pending. Validation is now deliberately dispatched rather than triggered by each push.
