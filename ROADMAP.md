@@ -25,6 +25,8 @@
 
 - Provide a live ticker preview on the dedicated Ticker Settings page, preferably sticky at the top with responsive behavior. Preview actual configured text, selected sources, ordering, theme, colors, separators, speed and display mode as settings change, without requiring navigation back to the dashboard. Preview remains available when the main ticker is disabled; respect reduced-motion and privacy settings, reuse existing cached data, and avoid extra polling or unintended preference writes.
 
+- Offer three user-selectable ticker display modes: continuous scrolling (adjustable speed), stationary rotating messages (adjustable message interval), and stationary text (no automatic motion). Reflect the selected mode in the live preview, preserve mode preferences when disabled, and respect reduced-motion settings.
+
 ### Approved dashboard navigation enhancement
 
 - Add a dedicated Enable home dashboard icon (dashboard shortcut) switch on the main Settings page, independent of destination and icon selection. Hide the shortcut across all themes and screen sizes when disabled; preserve the configured dashboard destination and icon so re-enabling restores them. Retain existing Disabled configurations during migration and support shared/device-specific preferences.
@@ -35,7 +37,7 @@
 - Source adapters for calendar events/countdowns, household climate, doors/locks/security, now playing, energy/solar, astronomy, battery/maintenance alerts and user-selected HA entities with friendly labels, units, precision, conditional visibility and custom text.
 - Optional RSS/news headlines (review endpoint safety, attribution, privacy and terms); opt-in calendar/media/security content for shared displays.
 - Reuse selected sports teams by default; optionally choose a separate ticker subset and filter live/final/upcoming games. Reuse cached data and respect freshness; no duplicate polling loops.
-- Scroll speed, direction, separators, typography, height, theme-aware colors, continuous scroll or stationary rotating messages, reduced-motion support, overflow and small-screen behavior.
+- Scroll direction, separators, typography, height, theme-aware colors, reduced-motion support, overflow and small-screen behavior.
 - Priority messages (e.g., selected leak/door/weather alerts) with expiry, rate limits, acknowledgement where supported and a return to normal rotation; no replacement for safety alarms.
 - Local-only sources and optional privacy profiles/device-level selections; hide unknown/unavailable values by default, distinguish stale data, and handle empty sources gracefully.
 - Provide migration and regression tests for old ticker preferences, disabled layout across themes/screens, shared/device isolation, no-source behavior, privacy, and refresh efficiency.
