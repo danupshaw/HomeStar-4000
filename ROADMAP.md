@@ -52,6 +52,14 @@
 - Local-only sources and optional privacy profiles/device-level selections; hide unknown/unavailable values by default, distinguish stale data, and handle empty sources gracefully.
 - Provide migration and regression tests for old ticker preferences, disabled layout across themes/screens, shared/device isolation, no-source behavior, privacy, and refresh efficiency.
 
+### Approved dedicated Timers page
+
+- Add a Timers slideshow page and timer settings controls in the next major iteration after v2.0.0 stabilization. Offer three visibility modes: show only when an eligible timer is active (default), always show even when empty, or disabled. Keep ticker timer inclusion independent. Honor slideshow order, shared/device-specific preferences and theme/layout choices; dynamically insert/remove the page without interrupting playback unnecessarily or losing user preferences.
+- Show all eligible active timers with readable countdowns, friendly names, originating device/source and soonest-expiry ordering. Calculate remaining time locally from available timestamps; handle simultaneous timers, expiration, cancellation, paused/unavailable state and empty content. Reuse the ticker's timer discovery, normalization and data engine.
+- Provide an accessible timer creation interface directly on the page, including when no timer is active in persistent mode. Support selecting an eligible Home Assistant timer helper and setting a duration; start, pause, resume, cancel or restart only where supported by the entity/integration and permitted for the current HA user. Avoid automatically creating helpers or assuming arbitrary remote timers can be controlled.
+- Support Amazon Echo/Alexa timer sensors as available. Owner supplied a Bathroom Echo device screenshot showing two Next timer sensors (Unknown and Unavailable at capture), plus Next alarm and Next reminder sensors. This confirms timer sensor exposure in the owner's installation, not the populated data format, simultaneous timer attributes or write capabilities. During development verify active timestamps/attributes, deduplicate overlapping integration entities, handle stale/unavailable sources, and evaluate supported Alexa timer creation/control separately. Do not advertise Alexa write controls until verified; read-only timers remain supported where available.
+- Preserve access to timer creation via the persistent page even when all timers expire. Consider a manual Timers entry point outside automatic rotation for conditional mode. Test dynamic page visibility, empty state, timer lifecycle, supported controls, permissions, countdown accuracy, no extra polling, mobile/kiosk layout and ticker integration.
+
 Version number to be decided after v2.0.0 testing. Roadmap only; do not implement, publish or trigger validation for this documentation change.
 
 ## Future
