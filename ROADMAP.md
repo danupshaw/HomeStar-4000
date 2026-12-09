@@ -41,6 +41,8 @@
 
 ### Approved source, layout and behavior enhancements
 
+- Add an optional Active timers ticker source for Home Assistant timer entities and supported Amazon Echo/Alexa timers exposed through installed integrations (capability detection; do not assume every Echo or Alexa integration exposes timer state). Discover eligible sources and allow user selection, friendly labels and device-specific preferences. Display only active countdowns by default; omit idle, cancelled, finished, unknown and unavailable timers, and hide the entire source when no eligible timer is active. Calculate remaining time from available end timestamps locally, refresh the display and full-content preview in real time without aggressive polling, and handle multiple timers ordered by soonest expiry. Paused timers may be offered as a separate opt-in display option, clearly labeled. Preserve privacy settings and do not add external credentials or require Alexa for native timers. Test activation, expiration, cancellation, pause/resume, simultaneous timers, unavailable sources and no-active-timer behavior.
+
 - Collapsible sections, reorderable source and message blocks, per-source enable switches, per-message scheduling and expiry.
 - Source adapters for calendar events/countdowns, household climate, doors/locks/security, now playing, energy/solar, astronomy, battery/maintenance alerts and user-selected HA entities with friendly labels, units, precision, conditional visibility and custom text.
 - Optional RSS/news headlines (review endpoint safety, attribution, privacy and terms); opt-in calendar/media/security content for shared displays.
