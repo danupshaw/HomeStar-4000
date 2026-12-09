@@ -73,6 +73,10 @@ HomeStar uses the authenticated HA frontend; no long-lived token, public HA endp
 - `node --check homestar-4000.js`; run `python tests/v200.py` and the other browser test suites (Playwright + PyYAML + Chromium).
 - Minimum intended Marketplace version: HA 2026.11.0; actual supported versions depend on the live release test matrix. Manual installation remains possible using the JS and the generic example, but earlier HA versions are not supported by the v2 Marketplace release.
 
+## Marketplace update notes
+
+For a Marketplace update, open **Settings → Updates** in Home Assistant and select the pending update. The release summary gives the new version, what changed, and any steps you need to take. Each future Marketplace release will include the same versioned summary in this README.
+
 ## ⚠️ Disclaimer, Warranty, and Support
 
 This project is independently developed and maintained on a voluntary basis. It is made available to the community in the hope that others will find it useful.
