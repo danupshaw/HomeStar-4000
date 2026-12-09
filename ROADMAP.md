@@ -31,7 +31,15 @@
 
 - Add a dedicated Enable home dashboard icon (dashboard shortcut) switch on the main Settings page, independent of destination and icon selection. Hide the shortcut across all themes and screen sizes when disabled; preserve the configured dashboard destination and icon so re-enabling restores them. Retain existing Disabled configurations during migration and support shared/device-specific preferences.
 
-### Proposed enhancements for owner review (not yet approved implementation scope)
+### Approved expanded ticker features
+
+- Provide two complementary real-time previews: an authentic animated/display-mode preview using the actual ticker renderer, and a full-content overview showing every currently eligible message at once, in its configured order, without waiting for scrolling or rotation. Update both immediately when preferences or underlying available data change; keep both accessible even when the main ticker is disabled. Wrap long text and offer manual pause/replay/previous/next controls for the animated preview.
+- The full-content overview must show the final formatted text, separators, source labels and priority/order, with an indication of any active priority interruption. Optionally expand a separate list of scheduled, conditional, unavailable or privacy-filtered items with reasons (without exposing restricted content); distinguish these from messages actually eligible to appear now.
+- Support multiple custom messages, optional schedules by day and time and expiration dates, and per-source/conditional display rules. Include forecast and precipitation chance among selectable weather fields; support birthdays and countdowns to user-selected events.
+- Add independent typography size, ticker height, theme-controlled/custom colors, scroll direction and selection of slideshow screens on which the ticker appears. Preserve classic scrolling as the default for existing WeatherStar installations unless the user has selected otherwise.
+- Make the complete ticker feature set configurable through the dedicated settings view; use collapsible sections and shared rendering/content logic rather than duplicate preview behavior. Test immediate full-content preview, source updates, ordering, schedule/condition changes, empty content, priority interruptions, privacy and all display modes.
+
+### Approved source, layout and behavior enhancements
 
 - Collapsible sections, reorderable source and message blocks, per-source enable switches, per-message scheduling and expiry.
 - Source adapters for calendar events/countdowns, household climate, doors/locks/security, now playing, energy/solar, astronomy, battery/maintenance alerts and user-selected HA entities with friendly labels, units, precision, conditional visibility and custom text.
