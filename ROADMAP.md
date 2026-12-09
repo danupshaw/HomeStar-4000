@@ -14,6 +14,28 @@
 - Install, configure, unload, reload and update Companion on a real HA installation; check successful ESPN response, legacy relay and TeamTracker fallback, cache recovery and error handling. Validate HACS and hassfest checks; record test versions and logs.
 - Review public Git history and source/asset rights; no household-specific configuration, tokens, camera images or other private content. Validate final screenshots with simulated data. Confirm branding and third-party service terms; MIT approved. Then publish formal releases; catalog submission explicitly deferred.
 
+## Next major iteration after v2.0.0 stabilization — Information ticker
+
+### Approved scope (December 9, 2026)
+
+- Add a master Enable ticker switch on the main Settings view. When disabled, remove the entire ticker bar and reclaim its layout space; preserve all ticker preferences.
+- Add a dedicated Ticker Settings view, linked from main Settings, accessible even when the ticker is off. Move detailed ticker controls from Settings and Entities into this view; retain existing settings and support legacy static dashboards.
+- Allow custom ticker text, independent weather inclusion/exclusion, and optional sports scores. Reuse the existing weather fields, custom text, entity selections and sports team/data engine rather than duplicating requests.
+- Allow weather-free, sports-only, custom-text-only and mixed tickers. Preserve per-user shared settings, device-specific overrides, exports/imports and existing configuration on upgrade. No source is required, and no new external downloads or data sources are enabled by default.
+
+### Proposed enhancements for owner review (not yet approved implementation scope)
+
+- Collapsible sections, reorderable source and message blocks, per-source enable switches, live preview, per-message scheduling and expiry.
+- Source adapters for calendar events/countdowns, household climate, doors/locks/security, now playing, energy/solar, astronomy, battery/maintenance alerts and user-selected HA entities with friendly labels, units, precision, conditional visibility and custom text.
+- Optional RSS/news headlines (review endpoint safety, attribution, privacy and terms); opt-in calendar/media/security content for shared displays.
+- Reuse selected sports teams by default; optionally choose a separate ticker subset and filter live/final/upcoming games. Reuse cached data and respect freshness; no duplicate polling loops.
+- Scroll speed, direction, separators, typography, height, theme-aware colors, continuous scroll or stationary rotating messages, reduced-motion support, overflow and small-screen behavior.
+- Priority messages (e.g., selected leak/door/weather alerts) with expiry, rate limits, acknowledgement where supported and a return to normal rotation; no replacement for safety alarms.
+- Local-only sources and optional privacy profiles/device-level selections; hide unknown/unavailable values by default, distinguish stale data, and handle empty sources gracefully.
+- Provide migration and regression tests for old ticker preferences, disabled layout across themes/screens, shared/device isolation, no-source behavior, privacy, and refresh efficiency.
+
+Version number to be decided after v2.0.0 testing. Roadmap only; do not implement, publish or trigger validation for this documentation change.
+
 ## Future
 
 - Modern Habitat: Concept B, Hemma and UI Lovelace Minimalist inspiration. Light/dark, efficient card surfaces and native controls; avoid Material Rounded, Home Style, Nordic, conventional iOS and Bubble theme as visual foundations. Provide concepts first.
