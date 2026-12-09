@@ -23,13 +23,15 @@
 - Allow custom ticker text, independent weather inclusion/exclusion, and optional sports scores. Reuse the existing weather fields, custom text, entity selections and sports team/data engine rather than duplicating requests.
 - Allow weather-free, sports-only, custom-text-only and mixed tickers. Preserve per-user shared settings, device-specific overrides, exports/imports and existing configuration on upgrade. No source is required, and no new external downloads or data sources are enabled by default.
 
+- Provide a live ticker preview on the dedicated Ticker Settings page, preferably sticky at the top with responsive behavior. Preview actual configured text, selected sources, ordering, theme, colors, separators, speed and display mode as settings change, without requiring navigation back to the dashboard. Preview remains available when the main ticker is disabled; respect reduced-motion and privacy settings, reuse existing cached data, and avoid extra polling or unintended preference writes.
+
 ### Approved dashboard navigation enhancement
 
 - Add a dedicated Enable home dashboard icon (dashboard shortcut) switch on the main Settings page, independent of destination and icon selection. Hide the shortcut across all themes and screen sizes when disabled; preserve the configured dashboard destination and icon so re-enabling restores them. Retain existing Disabled configurations during migration and support shared/device-specific preferences.
 
 ### Proposed enhancements for owner review (not yet approved implementation scope)
 
-- Collapsible sections, reorderable source and message blocks, per-source enable switches, live preview, per-message scheduling and expiry.
+- Collapsible sections, reorderable source and message blocks, per-source enable switches, per-message scheduling and expiry.
 - Source adapters for calendar events/countdowns, household climate, doors/locks/security, now playing, energy/solar, astronomy, battery/maintenance alerts and user-selected HA entities with friendly labels, units, precision, conditional visibility and custom text.
 - Optional RSS/news headlines (review endpoint safety, attribution, privacy and terms); opt-in calendar/media/security content for shared displays.
 - Reuse selected sports teams by default; optionally choose a separate ticker subset and filter live/final/upcoming games. Reuse cached data and respect freshness; no duplicate polling loops.
