@@ -1,0 +1,23 @@
+name: Promote 2.0.0 for Marketplace
+on:
+  push:
+    branches: [main]
+    paths: ['release-requests/promote-2.0.0.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and promote existing numbered release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          test "$(git ls-remote origin refs/tags/v2.0.0 | cut -f1)" = "9127731fee7fab1ebe3d14c93d81b7fcda190bfe"
+          gh release edit v2.0.0 --prerelease=false --latest
+          gh release view v2.0.0 --json tagName,isPrerelease,isDraft,url
