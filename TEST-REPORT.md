@@ -17,3 +17,10 @@ Credits view, explicit consent and license changes committed; previous browser r
 ## CI maintenance (December 7, 2026)
 
 The observed smoke failure was a six-view fixture unpack after Credits became view seven; both known positional unpack tests now select fixtures by path. Marketplace validation reported missing GitHub repository topics in both repos. Full rerun and live verification remain pending. Validation is now deliberately dispatched rather than triggered by each push.
+
+## Live v1.9.0 acceptance — December 10, 2026
+
+- Owner reports successful direct-link Marketplace installation, migration with existing dashboard behavior preserved, and successful creation of a new community-strategy dashboard; no remaining functional issues reported. Both dashboards share per-user settings as designed. Independent dashboard profiles are requested for a future version.
+- Read-only inspection confirms a single Marketplace-managed HomeStar resource, no legacy duplicate registration, both original static and new strategy dashboard configurations, and Companion v1.9.0 loaded with healthy integration status. No HomeStar-related system log entries were returned at inspection time.
+- Owner screenshot confirms rejection of asset installation without consent and asset status detecting all 31 expected files (3 fonts, 23 weather animations, 5 lunar animations), zero blocked. Detection does not establish file integrity or successful acquisition of missing files.
+- Still open: full current CI rerun, repository topic metadata, formal releases and version/update verification, non-admin permission checks, live fresh asset download and rights review, explicit live relay response confirmation, and remaining public-source/history review. No live settings changed or CI dispatched during this review.
