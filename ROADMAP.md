@@ -68,6 +68,12 @@
 - Support Amazon Echo/Alexa timer sensors as available. Owner supplied a Bathroom Echo device screenshot showing two Next timer sensors (Unknown and Unavailable at capture), plus Next alarm and Next reminder sensors. This confirms timer sensor exposure in the owner's installation, not the populated data format, simultaneous timer attributes or write capabilities. During development verify active timestamps/attributes, deduplicate overlapping integration entities, handle stale/unavailable sources, and evaluate supported Alexa timer creation/control separately. Do not advertise Alexa write controls until verified; read-only timers remain supported where available.
 - Preserve access to timer creation via the persistent page even when all timers expire. Consider a manual Timers entry point outside automatic rotation for conditional mode. Test dynamic page visibility, empty state, timer lifecycle, supported controls, permissions, countdown accuracy, no extra polling, mobile/kiosk layout and ticker integration.
 
+### Approved independent dashboard profiles
+
+- Offer a choice between existing shared HomeStar preferences and an independent named profile for each dashboard, including dashboards created with the community strategy and legacy static YAML dashboards. Allow multiple dashboards to explicitly share a named profile; allow a new independent profile to start from defaults or clone an existing one.
+- Preserve current shared behavior and existing settings on upgrade; never silently split or overwrite preferences. Keep per-user privacy and device-specific overrides scoped to the chosen profile. Profile identity must survive dashboard renames and refreshes. Scope theme, page selection/order, entities, lighting/room mapping, sports, ticker, timers, shortcut and future settings consistently across every view. Support profile-aware export/restore, explicit deletion confirmation, migration and regression tests for cross-profile isolation and multi-device synchronization.
+- Reuse the installed dashboard module, Companion and eligible data caches across profiles rather than requiring duplicate integrations or network polling. This is a post-v2.0 enhancement, not a stable-release blocker.
+
 Version number to be decided after v2.0.0 testing. Roadmap only; do not implement, publish or trigger validation for this documentation change.
 
 ## Future
