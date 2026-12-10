@@ -6,11 +6,21 @@
 
 **Your home information channel.** HomeStar turns Home Assistant into a full-screen, interactive information channel for a wall tablet, browser or kiosk. It includes a retro weather-broadcast theme and an LCARS-inspired theme, with no required backend, separate server or paid subscription.
 
-> **v1.9.0 testing candidate.** Code and packaging are prepared; live Marketplace installation, upgrade, real HA permissions and Companion setup must be verified before the stable release is published. This is an independent community project, not officially reviewed by Home Assistant or affiliated with ESPN, The Weather Channel, or Star Trek. It is not submitted to the default Marketplace catalog.
+> **v2.0.0 numbered release — upgrade verification pending.** This independent community project is distributed by repository link and is not in the default Marketplace catalog. Non-administrator compatibility and fresh optional asset acquisition remain unverified.
 
 [![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=danupshaw&repository=HomeStar-4000&category=plugin)
 
 > ⚠️ **Important:** This is an independently maintained community project provided without warranty or guaranteed support. Install and use it at your own risk. Please review the Disclaimer, Warranty, and Support section before proceeding.
+
+## Version 2.0.0
+
+- Install and update HomeStar through Marketplace; existing manual dashboards and saved preferences are retained.
+- Create a new dashboard from the community dashboard selector, with graphical setup and entity discovery.
+- Optional HomeStar Companion supplies cached ESPN data; TeamTracker and the legacy ESPN relay remain supported fallbacks.
+- Optional WeatherStar assets can be installed with explicit private-use consent. No third-party asset files are included; manual instructions and built-in alternatives remain available.
+- Includes a dedicated Credits view and MIT licensing for original software.
+
+Before upgrading, back up your Home Assistant installation and export HomeStar preferences. No routine YAML changes are required for existing Marketplace installations. This numbered release is initially a prerelease while the in-place upgrade is verified.
 
 ## Preview
 
@@ -116,4 +126,4 @@ I appreciate your understanding, patience, and willingness to contribute to maki
 
 — Dan Upshaw
 
-Original software is licensed under [MIT](LICENSE), copyright © 2026 Dan Upshaw. See [Credits](CREDITS.md) and [third-party notices](THIRD-PARTY-NOTICES.md). Asset-rights review remains required before v2.0.0.
+Original software is licensed under [MIT](LICENSE), copyright © 2026 Dan Upshaw. See [Credits](CREDITS.md) and [third-party notices](THIRD-PARTY-NOTICES.md). Third-party asset rights remain subject to their original terms; the optional installer is not express third-party clearance.

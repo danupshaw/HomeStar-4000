@@ -42,3 +42,8 @@ The observed smoke failure was a six-view fixture unpack after Credits became vi
 
 - HomeStar workflow run 48595740193 at 8aa137f: HACS validation and JavaScript syntax passed; all eight browser suites passed (smoke, v120, v130, v140, v150, v160, v170, v200, v200_assets).
 - Companion run 48595676621 at ba45635: HACS and hassfest passed, five of six backend tests passed. Cache expiry test assumed monotonic clock epoch zero was stale, which is not guaranteed on a fresh runner. Test-only correction already present on main at 110bc65; uses current monotonic time minus TTL and one second. Fresh Companion validation required; no application change or new workflow dispatch in this review.
+
+## Numbered release preparation — December 10, 2026
+
+- Previous candidate CI passed: dashboard run 48595740193 and Companion corrected run 48600358024. Live candidate migration and ESPN response passed. Version-only application changes for 2.0.0; preference schema unchanged.
+- Owner requested Marketplace upgrade; numbered prerelease will be published only after a fresh validation of this commit. Stable promotion requires live numbered update, release summary/version display and preference preservation verification. Non-admin testing deferred; fresh missing-file download unverified; asset permission uncertainty disclosed; history review targeted, not exhaustive. No default catalog submission.
