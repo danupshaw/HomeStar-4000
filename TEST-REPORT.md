@@ -47,3 +47,7 @@ The observed smoke failure was a six-view fixture unpack after Credits became vi
 
 - Previous candidate CI passed: dashboard run 48595740193 and Companion corrected run 48600358024. Live candidate migration and ESPN response passed. Version-only application changes for 2.0.0; preference schema unchanged.
 - Owner requested Marketplace upgrade; numbered prerelease will be published only after a fresh validation of this commit. Stable promotion requires live numbered update, release summary/version display and preference preservation verification. Non-admin testing deferred; fresh missing-file download unverified; asset permission uncertainty disclosed; history review targeted, not exhaustive. No default catalog submission.
+
+## v2.1.0 preflight
+
+- JavaScript syntax parsed; pure content-engine tests executed for ordering, priority, schedule/condition filtering, active timers, formatting, security and rotation. Browser regression suite and HACS gate added to the one-time publication workflow; results must pass before release. Live update, full UI interaction and actual device selection remain pending. The 2.0.0 stable promotion passed in both repositories; release metadata updated without altering the tested tags.

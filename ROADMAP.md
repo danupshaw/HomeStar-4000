@@ -88,3 +88,7 @@ Version number to be decided after v2.0.0 testing. Roadmap only; do not implemen
 - Native Apple TV/tvOS and Siri Remote navigation; optional background music decision deferred.
 - Other theme ideas: The Lord of the Rings, Studio Ghibli, OutKast ATLiens, Calvin and Hobbes, The Great Wave, Atlanta street-art inspiration, Firefly, NES Zelda/Mario/Mario 3, SportsCenter-style graphics; all subject to asset and branding review.
 - Future Marketplace catalog submission only after explicit approval.
+
+## v2.1.0 implementation status
+
+Dedicated ticker editor (including existing static dashboards), master switch, three modes, source toggles/order, custom messages with schedules/conditions/expiry/priority, full-content preview and playback, appearance/page selection, independent shortcut toggle, active timer display, and explicitly selected switch-controlled lights implemented. Browser validation and live acceptance remain required. Dedicated Timers page, Alexa write controls, alarm expiration navigation, independent dashboard profiles, and additional themes remain roadmap items. News/RSS uses existing HA entities; no external RSS downloader. Source-specific message scheduling beyond custom announcements can be refined later.

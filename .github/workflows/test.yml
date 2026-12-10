@@ -28,3 +28,4 @@ jobs:
       - run: python tests/v170.py
       - run: python tests/v200.py
       - run: python tests/v200_assets.py
+      - run: python tests/v210.py
