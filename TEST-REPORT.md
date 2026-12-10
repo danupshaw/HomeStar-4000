@@ -37,3 +37,8 @@ The observed smoke failure was a six-view fixture unpack after Credits became vi
 - PASS: Live Companion ESPN request `football/nfl/teams/1/schedule` returned HTTP 200 with successful 2026 Atlanta Falcons data, as shown in owner-provided screenshot. No additional live relay test required for this gate.
 - Non-administrator live compatibility testing explicitly deferred to a future release; do not advertise it as fully verified. Existing administrator checks remain in place.
 - Owner approves retaining the optional, explicitly consented, private-use upstream downloader with no bundled assets. Reviewed TWC Classics downloads and separate Terms of Use; no restriction on linking to their web pages was identified, but the site prohibits certain direct file links and public use of its downloads. This is not express legal clearance of the automated downloader or third-party asset rights. Manual fallback links and instructions are retained; fresh missing-file download remains unverified on live HA.
+
+## Final candidate CI — December 10, 2026
+
+- HomeStar workflow run 48595740193 at 8aa137f: HACS validation and JavaScript syntax passed; all eight browser suites passed (smoke, v120, v130, v140, v150, v160, v170, v200, v200_assets).
+- Companion run 48595676621 at ba45635: HACS and hassfest passed, five of six backend tests passed. Cache expiry test assumed monotonic clock epoch zero was stale, which is not guaranteed on a fresh runner. Test-only correction already present on main at 110bc65; uses current monotonic time minus TTL and one second. Fresh Companion validation required; no application change or new workflow dispatch in this review.
