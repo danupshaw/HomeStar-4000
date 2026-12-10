@@ -38,7 +38,7 @@ with sync_playwright() as pw:
     page.locator('homestar-4000-settings #hs-ticker-back').click()
     assert page.locator('homestar-4000-settings #hs-ticker-page').is_hidden()
     page.evaluate("s.style.display='none';e.style.display='block'")
-    assert page.get_by_text('Switch-controlled lights',exact=True).is_visible()
+    assert page.get_by_role('heading',name='Switch-controlled lights',exact=True).is_visible()
     assert page.evaluate("e.candidates('lightswitch').some(x=>x.entity_id==='switch.hall') && !e.candidates('lightswitch').some(x=>x.entity_id==='switch.hall_led')")
     assert not errors,errors
     print('PASS: ticker migration, sources, schedules, priority, active timers, modes, full preview, shortcut toggle, explicit switch selection, area inheritance and mixed lighting action')

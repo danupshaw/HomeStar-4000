@@ -14,6 +14,8 @@
 
 ## Version 2.1.0
 
+[Read the Ticker Settings and switch-controlled lighting guide](docs/TICKER.md).
+
 - New dedicated Ticker Settings page, accessible from existing and community dashboards without recreating them.
 - Master ticker switch; continuous scroll, rotating messages and stationary text; live preview with full ordered content and playback controls.
 - Reorder and enable weather, selected entity values, multiple custom messages, sports, calendars, birthdays/countdowns, active timers, security, climate, media, energy, maintenance and existing HA news/RSS entities. Configure custom message schedules, conditions, expiry and priority. Choose page visibility, separator, direction, timing and appearance.
