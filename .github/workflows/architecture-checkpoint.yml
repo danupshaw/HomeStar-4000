@@ -12,4 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Run synthetic regression tests
-        run: node tests/identity.mjs
+        run: |
+          node tests/identity.mjs
+          python tests/check_installation_independence.py
+          node --check homestar-4000.js
