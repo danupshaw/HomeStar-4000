@@ -33,6 +33,10 @@ with sync_playwright() as pw:
     assert 'Ticker disabled' in page.locator('homestar-4000-settings .hs-preview-status').inner_text()
     overview=page.locator('homestar-4000-settings .hs-ticker-overview').inner_text()
     assert 'Priority announcement' in overview and 'Kitchen Timer:' in overview and 'Power: 12 W' in overview
+    page.evaluate("s.shadowRoot.querySelector('.hs-ticker-preview details').open=true")
+    page.locator('homestar-4000-settings article[data-row-key="entities:sensor.power"]').get_by_role('button',name='↑',exact=True).click()
+    assert page.evaluate("hsPrefs(base).ticker_options.row_order.includes('entities:sensor.power')")
+    assert page.evaluate("c.tickerRows[0].priority")
     page.get_by_role('button',name='Next ›').click()
     assert page.get_by_role('button',name='Play',exact=True).is_visible()
     page.get_by_role('button',name='Replay',exact=True).click()

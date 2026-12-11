@@ -66,3 +66,6 @@ The observed smoke failure was a six-view fixture unpack after Credits became vi
 JavaScript syntax and pure logic checks passed for device grouping, device-wide selection, auto speaker matching, countdown-only override, preserving legacy selected timer IDs and migrating ticker coverage. Read-only inspection of an actual Alexa device confirmed two timer sensor entities and one Alexa media player on the same registry device. No live configuration or timer commands were written. Mobile rendering, scroll behavior, latency, sync reconnection, staged backup restore and full CI remain unverified. Existing browser test expectations for the revised navigation and settings collapse have been updated; a new mobile acceptance pass remains required before publishing.
 
 - First 2.2.1 prerelease run 48717986076: HACS passed; smoke test timed out because it did not expand the newly collapsible slideshow section. Publication skipped. Updated smoke to exercise the new disclosure and added grouped-timer and narrow ticker checks. Revalidation required.
+
+## 2.3.0 preflight
+Syntax parsed; expanded regression checks include alarm selection, partial state, device names, command payload, dialog opening and ticker ordering. No live HA writes or Alexa commands performed. Release gated on automated browser and HACS checks; live acceptance pending.

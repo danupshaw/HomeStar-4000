@@ -9,9 +9,9 @@ with sync_playwright() as pw:
     page.set_content('<homestar-4000></homestar-4000><homestar-4000-settings style="display:none"></homestar-4000-settings><homestar-4000-ticker-settings style="display:none"></homestar-4000-ticker-settings><homestar-4000-timers style="display:none"></homestar-4000-timers><homestar-4000-timer-settings style="display:none"></homestar-4000-timer-settings>')
     page.evaluate("""()=>{const m=new Map();Object.defineProperty(window,'localStorage',{value:{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)}});window.fetch=async()=>{throw Error('offline')};window.server={};window.calls=[];window.saved=[];}""")
     page.add_script_tag(path=str(ROOT/'homestar-4000.js'))
-    page.evaluate("""()=>{const state=(id,name,s,a={})=>({entity_id:id,state:s,attributes:{friendly_name:name,...a}});const states=Object.fromEntries([state('light.room','Room lamp','on'),state('switch.hall','Hall','on'),state('switch.hall_led','Hall LED','off'),state('switch.fridge','Fridge','on'),state('switch.soft','Soft Switch','on'),state('switch.automation_lights','Automation: Outdoor Lights at Sunset','on'),state('switch.recording_light','Recording Light','on'),state('timer.active','Active Timer','active',{finishes_at:new Date(Date.now()+120000).toISOString(),duration:'00:02:00'}),state('timer.idle','Idle Timer','idle'),state('timer.paused','Paused Timer','paused',{remaining:'00:02:00'}),state('sensor.echo_next_timer','Echo Next timer',new Date(Date.now()+180000).toISOString(),{device_class:'timestamp'}),state('sensor.echo_next_timer_2','Echo second timer','unknown',{device_class:'timestamp'}),state('media_player.echo','Echo','idle'),state('update.homestar_companion','HomeStar Companion','off',{installed_version:'v2.1.0'}),state('weather.test','Weather','sunny',{temperature:68,temperature_unit:'°F'})].map(e=>[e.entity_id,e]));
+    page.evaluate("""()=>{const state=(id,name,s,a={})=>({entity_id:id,state:s,attributes:{friendly_name:name,...a}});const states=Object.fromEntries([state('light.room','Room lamp','on'),state('switch.hall','Hall','on'),state('switch.hall_led','Hall LED','off'),state('switch.fridge','Fridge','on'),state('switch.soft','Soft Switch','on'),state('switch.automation_lights','Automation: Outdoor Lights at Sunset','on'),state('switch.recording_light','Recording Light','on'),state('timer.active','Active Timer','active',{finishes_at:new Date(Date.now()+120000).toISOString(),duration:'00:02:00'}),state('timer.idle','Idle Timer','idle'),state('timer.paused','Paused Timer','paused',{remaining:'00:02:00'}),state('sensor.echo_next_timer','Echo Next timer',new Date(Date.now()+180000).toISOString(),{device_class:'timestamp'}),state('sensor.echo_next_timer_2','Echo second timer','unknown',{device_class:'timestamp'}),state('sensor.echo_next_alarm','Echo Next alarm',new Date(Date.now()+3600000).toISOString(),{device_class:'timestamp'}),state('media_player.echo','Echo','idle'),state('update.homestar_companion','HomeStar Companion','off',{installed_version:'v2.1.0'}),state('weather.test','Weather','sunny',{temperature:68,temperature_unit:'°F'})].map(e=>[e.entity_id,e]));
     window.base={type:'custom:homestar-4000',rooms:[{name:'Room',sensors:[]}],light_rooms:{'light.room':'Room'},light_groups:[],exclude_lights:['light.hidden'],weather:'weather.test',weather_label:'EXAMPLE',cameras:['camera.one'],hs_profile:'legacy'};window.original={title:'Original',views:[{title:'Home',path:'home',cards:[base]},{title:'Settings',path:'settings',cards:[{type:'custom:homestar-4000-settings',transition:300}]}]};
-    window.h={user:{id:'owner',is_admin:true},states,entities:{'switch.hall':{device_id:'d'},'switch.hall_led':{device_id:'d',entity_category:'config'},'switch.soft':{labels:['lights']},'sensor.echo_next_timer':{device_id:'echo',platform:'alexa_media'},'sensor.echo_next_timer_2':{device_id:'echo',platform:'alexa_media'},'media_player.echo':{device_id:'echo',platform:'alexa_media'}},devices:{d:{area_id:'a',labels:['lights']},echo:{name:'Kitchen Echo'}},areas:{a:{name:'Hall'}},labels:{lights:{name:'Lights'}},config:{time_zone:'UTC'},services:{timer:{start:{},pause:{},cancel:{},finish:{}},media_player:{play_media:{}}},callApi:async()=>[],callService:async(...a)=>calls.push(a),callWS:async req=>{if(req.type==='frontend/get_user_data')return {value:server[req.key]??null};if(req.type==='frontend/set_user_data'){server[req.key]=JSON.parse(JSON.stringify(req.value));return {};}if(req.type==='lovelace/config')return original;if(req.type==='lovelace/dashboards/list')return [{url_path:'example-original',title:'Original'}];throw Error('Unavailable in test');}};
+    window.h={user:{id:'owner',is_admin:true},states,entities:{'switch.hall':{device_id:'d'},'switch.hall_led':{device_id:'d',entity_category:'config'},'switch.soft':{labels:['lights']},'sensor.echo_next_timer':{device_id:'echo',platform:'alexa_media'},'sensor.echo_next_timer_2':{device_id:'echo',platform:'alexa_media'},'sensor.echo_next_alarm':{device_id:'echo',platform:'alexa_media'},'media_player.echo':{device_id:'echo',platform:'alexa_media'}},devices:{d:{area_id:'a',labels:['lights']},echo:{name:'Kitchen Echo'}},areas:{a:{name:'Hall'}},labels:{lights:{name:'Lights'}},config:{time_zone:'UTC'},services:{timer:{start:{},pause:{},cancel:{},finish:{}},media_player:{play_media:{}}},callApi:async()=>[],callService:async(...a)=>calls.push(a),callWS:async req=>{if(req.type==='frontend/get_user_data')return {value:server[req.key]??null};if(req.type==='frontend/set_user_data'){server[req.key]=JSON.parse(JSON.stringify(req.value));return {};}if(req.type==='lovelace/config')return original;if(req.type==='lovelace/dashboards/list')return [{url_path:'example-original',title:'Original'}];throw Error('Unavailable in test');}};
     server['homestar_4000.v1.cameras']={cameras:['camera.one','camera.two']};server['homestar_4000.v1.theme']={theme:'lcars'};
     window.cards=[...document.body.children].filter(x=>x.tagName.startsWith('HOMESTAR'));window.c=cards[0];window.s=cards[1];window.t=cards[2];window.timers=cards[3];window.ts=cards[4];window.show=i=>cards.forEach((x,j)=>x.style.display=i===j?'block':'none');for(const card of cards){card.setConfig({...base});card.hass=h;}}""")
     page.wait_for_function("hsSync.ready && !hsSync.loading")
@@ -41,7 +41,7 @@ with sync_playwright() as pw:
     assert page.evaluate("calls[0]")==['timer','start',{'entity_id':'timer.idle','duration':'00:04:00'}]
     assert page.evaluate("calls[1]")==['media_player','play_media',{'entity_id':'media_player.echo','media_content_type':'custom','media_content_id':'set a timer for 7 minutes called Tea'}]
     page.evaluate("show(1)")
-    assert 'Dashboard v2.2.1' in page.locator('homestar-4000-settings #hs-component-versions').inner_text()
+    assert 'Dashboard v2.3.0' in page.locator('homestar-4000-settings #hs-component-versions').inner_text()
     assert 'Companion v2.1.0' in page.locator('homestar-4000-settings #hs-component-versions').inner_text()
     assert page.locator('homestar-4000-settings').get_by_text('About HomeStar / Credits',exact=True).count()==0
     page.evaluate("show(2)")
@@ -49,7 +49,7 @@ with sync_playwright() as pw:
     page.evaluate("show(3)")
     assert 'Active Timer' in page.locator('homestar-4000-timers #hs-timer-rows').inner_text()
     page.evaluate("show(4)")
-    assert page.locator('homestar-4000-timer-settings').get_by_role('heading',name='Timer devices').is_visible()
+    assert page.locator('homestar-4000-timer-settings').get_by_role('heading',name='Timer & alarm devices').is_visible()
     assert page.locator('homestar-4000-timer-settings .timer-device-choice').filter(has_text='Kitchen Echo').count()==1
     check=page.locator('homestar-4000-timer-settings .timer-device-choice').filter(has_text='Kitchen Echo').locator('input')
     assert check.is_visible()
@@ -57,6 +57,23 @@ with sync_playwright() as pw:
     page.wait_for_function("!hsSync.pending && !hsSync.loading")
     assert page.evaluate("hsTimerIds(h,hsPrefs(base).timer_options).includes('sensor.echo_next_timer_2')")
     assert page.evaluate("hsTimerPlayer(h,hsPrefs(base).timer_options,'sensor.echo_next_timer_2')")== 'media_player.echo'
+    assert page.evaluate("hsTimerIds(h,hsPrefs(base).timer_options).includes('sensor.echo_next_alarm')")
+    assert page.evaluate("hsTimerItems(h,hsPrefs(base).timer_options).some(x=>x.name==='Kitchen Echo Alarm' && x.kind==='alarm')")
+    page.evaluate("ts.shadowRoot.querySelector('details[data-device=\"device:echo\"]').open=true")
+    page.locator('homestar-4000-timer-settings details[data-device="device:echo"] label').filter(has_text='sensor.echo_next_alarm').locator('input').uncheck()
+    page.wait_for_function("!hsSync.pending && !hsSync.loading")
+    assert page.evaluate("!hsTimerIds(h,hsPrefs(base).timer_options).includes('sensor.echo_next_alarm')")
+    assert check.evaluate('e=>e.indeterminate')
+    assert page.locator('homestar-4000-timer-settings details[data-device="device:echo"]').evaluate('e=>e.open')
+    check.check()
+    page.wait_for_function("!hsSync.pending && !hsSync.loading")
+    assert page.evaluate("hsAlarmPhrase('06:00')")=='set an alarm for 6:00 AM'
+    page.evaluate("hsTimerAction(h,hsPrefs(base).timer_options,'sensor.echo_next_alarm','alarm-start','06:00')")
+    assert page.evaluate("calls.at(-1)[2].media_content_id")=='set an alarm for 6:00 AM'
+    page.evaluate("show(3)")
+    page.get_by_role('button',name='Kitchen Echo Alarm',exact=True).click()
+    assert page.locator('homestar-4000-timers .hs-timer-dialog').is_visible()
+    page.locator('homestar-4000-timers .hs-timer-dialog').get_by_role('button',name='Close',exact=True).click()
     assert page.evaluate("hsTickerConfig({pages:[]}).page_mode==='all' && hsTickerConfig({pages:['climate']}).page_mode==='selected'")
     page.set_viewport_size({'width':390,'height':844})
     page.evaluate("show(2)")
