@@ -1,0 +1,20 @@
+name: Promote 2.2.1 to regular owner testing release
+on:
+  push:
+    branches: [main]
+    paths: ['release-requests/promote-2.2.1.json']
+permissions:
+  contents: read
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify tested tag and promote without changing assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git ls-remote origin refs/tags/v2.2.1 | cut -f1)" = "a364b7cfa5bcdadec6ddb8bb0d43bc6b49153bfb"
+          gh release edit v2.2.1 --prerelease=false --latest --title "HomeStar 4000+ 2.2.1" --notes-file RELEASE-NOTES.md
