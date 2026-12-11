@@ -1,4 +1,4 @@
-"""Reject literal HA entity references in distributable frontend and default YAML.
+"""Reject literal HA entity references in distributable frontend and example YAML.
 
 This intentionally narrow guard is supplementary, not proof of total privacy.
 Synthetic test fixtures are excluded. Review device/area IDs, data files,
@@ -16,9 +16,15 @@ for p in [ROOT/"homestar-4000.js",*(ROOT/"src").glob("*.mjs")]:
     for i,line in enumerate(p.read_text().splitlines(),1):
         for m in literal.finditer(line):
             errors.append(f"{p.relative_to(ROOT)}:{i}: literal entity reference {m.group(1)}")
-for i,line in enumerate((ROOT/"dashboard.example.yaml").read_text().splitlines(),1):
-    if not line.lstrip().startswith("#") and yaml_ref.search(line):
-        errors.append(f"dashboard.example.yaml:{i}: entity reference in default YAML")
+fixed_registry_id = re.compile(
+    r"^\s*(?:-\s*)?(?:device_id|area_id)\s*:\s*(?![>{|])[^#\s]+"
+)
+for path in sorted(ROOT.glob("*.example.yaml")):
+    for i,line in enumerate(path.read_text().splitlines(),1):
+        if line.lstrip().startswith("#"):
+            continue
+        if yaml_ref.search(line) or fixed_registry_id.search(line):
+            errors.append(f"{path.name}:{i}: installation reference in example YAML")
 if errors:
     raise SystemExit("\n".join(errors))
 print("PASS: distributable frontend literal and default YAML reference guard")

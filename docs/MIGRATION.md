@@ -17,3 +17,10 @@ The dedicated Timers view shows active selected timers and optionally paused nat
 
 ## Versions
 The Settings header displays the dashboard code version and Companion installed version from Home Assistant's update entity when available. Companion 2.1.0 remains compatible. Do not bump Companion for dashboard-only releases.
+
+
+## 2.4.0 development checkpoint
+
+The identity planning kernel remains a dry run. Existing YAML, shared preferences, browser overrides and profile exports retain their current format. A future migration must back up the complete effective configuration per scope and require historical registry evidence or explicit review before binding legacy entity references. The existing dashboard copy, share and navigation upgrade still use their current workflows.
+
+The development branch adds normalized individual Alexa countdowns and withdraws the broad timer stop control. The preceding timer-control description applies to the released 2.3 series. See [timer architecture](TIMER-ARCHITECTURE.md) for current development behavior.

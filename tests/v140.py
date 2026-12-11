@@ -3,7 +3,7 @@ from pathlib import Path
 import os, yaml, json
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
-configs=[v['cards'][0] for v in yaml.safe_load((ROOT/'dashboard.example.yaml').read_text())['views']]
+configs=[v['cards'][0] for v in yaml.safe_load((ROOT/'tests/legacy-dashboard.yaml').read_text())['views']]
 media=['media_player.a','media_player.b','media_player.c']; cams=['camera.a','camera.b','camera.c']
 for cfg in (configs[0],configs[2],configs[4],configs[5]):cfg.update(media_players=media,cameras=cams)
 team_names=['Atlanta Falcons','Denver Broncos','Atlanta Hawks','Atlanta Dream','Atlanta Braves','Atlanta United FC','Georgia Bulldogs','Georgia Tech Yellow Jackets','New Orleans Saints','New England Patriots','New York Jets']

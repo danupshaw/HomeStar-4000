@@ -69,3 +69,13 @@ JavaScript syntax and pure logic checks passed for device grouping, device-wide 
 
 ## 2.3.0 preflight
 Syntax parsed; expanded regression checks include alarm selection, partial state, device names, command payload, dialog opening and ticker ordering. No live HA writes or Alexa commands performed. Release gated on automated browser and HACS checks; live acceptance pending.
+
+## 2.4.0 development checkpoint
+
+Marketplace 2026.12.2 reported HomeStar 2.3.1, Companion 2.1.0 and Alexa Media Player 5.24.1 installed. This was a read-only version check. HomeStar and Companion main and development heads matched the owner-provided revisions.
+
+- Local Chromium/Playwright with simulated Home Assistant: all 11 suites passed. These were smoke, v120, v130, v140, v150, v160, v170, v200, v200_assets, v210 and v220. The final v220 rerun also checked same-deadline rows in both views, diagnostics and stale aggregate suppression. Seven legacy suites initially failed because they loaded the new strategy example as static YAML. They now use a synthetic legacy fixture. The astronomy suite also needed explicit Moon registry metadata.
+- JavaScript syntax, 15 identity kernel assertions, example installation-reference checks and Git whitespace checks passed. The identity checks exercise the pure kernel. The production preference path still uses its existing reference model.
+- Companion development reference tests passed, with 9 timer-engine, 3 runtime, 3 relay and 3 weather asset tests. The asset suite passed outside the command sandbox after the sandboxed process stalled. No Companion changes.
+- Inspected the two tracked screenshots for visibly identifying content. A complete historical and binary metadata audit remains open.
+- No remote CI dispatch, 2.4.0 release, Marketplace upgrade, live migration or physical Echo command test. The release remains gated on safe migration, application lifecycle integration and the corresponding regression coverage.

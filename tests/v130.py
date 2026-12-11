@@ -3,7 +3,7 @@ from pathlib import Path
 import os, json, yaml, datetime
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
-configs=[v['cards'][0] for v in yaml.safe_load((ROOT/'dashboard.example.yaml').read_text())['views']]
+configs=[v['cards'][0] for v in yaml.safe_load((ROOT/'tests/legacy-dashboard.yaml').read_text())['views']]
 ids=[f'media_player.p{i}' for i in range(20)]; cams=[f'camera.c{i}' for i in range(12)]
 for cfg in (configs[0],configs[2],configs[4],configs[5]):cfg.update(media_players=ids[:4],cameras=cams[:4])
 states={i:{'entity_id':i,'state':'playing','attributes':{'friendly_name':'Café '+str(n),'media_title':'An exceptionally long song title for horizontal scrolling and visibility '+str(n),'media_artist':'Artist','media_album_name':'Album'}} for n,i in enumerate(ids)}

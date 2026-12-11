@@ -9,3 +9,8 @@
 ## Identity kernel
 
 Run `node tests/identity.mjs`. This is a pure test, not a live HA migration. See docs/IDENTITY-ARCHITECTURE.md.
+
+
+## Timer and legacy configuration checks
+
+Run `python tests/v220.py` against the distributed JavaScript to cover structured Alexa queues and existing timer controls with mocked Home Assistant. The older browser suites use `tests/legacy-dashboard.yaml` to exercise populated static dashboards. The distributable `dashboard.example.yaml` uses the installation-neutral strategy. See [timer architecture](docs/TIMER-ARCHITECTURE.md) for dependency boundaries and open release gates.

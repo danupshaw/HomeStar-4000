@@ -3,7 +3,7 @@ from pathlib import Path
 import os, yaml
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
-cfgs=[v['cards'][0] for v in yaml.safe_load((ROOT/'dashboard.example.yaml').read_text())['views']]
+cfgs=[v['cards'][0] for v in yaml.safe_load((ROOT/'tests/legacy-dashboard.yaml').read_text())['views']]
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or None,args=['--no-sandbox']);page=browser.new_page(viewport={'width':1150,'height':740});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.set_content('<homestar-4000></homestar-4000><homestar-4000-entities style="display:none"></homestar-4000-entities>')

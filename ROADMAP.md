@@ -1,6 +1,6 @@
-# 3.0.0 architecture cycle (in development)
+# 2.4.0 architecture development
 
-See [Identity architecture](docs/IDENTITY-ARCHITECTURE.md). Coordinate with Companion persistent timer engine. Current checkpoint is a tested pure identity kernel; migration and UI integration remain release gates. Do not publish until complete.
+See [Identity architecture](docs/IDENTITY-ARCHITECTURE.md) and [Timer architecture](docs/TIMER-ARCHITECTURE.md). The primary HomeStar application owns timer monitoring. Persistent identity across preference scopes, recoverable migration and timer lifecycle integration remain release gates. Reserve 3.0.0 for a future milestone after live verification.
 
 # HomeStar roadmap
 

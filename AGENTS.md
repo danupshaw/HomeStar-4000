@@ -20,3 +20,5 @@ Dan wants each completed validated build distributed as a regular numbered GitHu
 Discover dynamically. Identify persistently. Configure individually. Never hardcode the user's installation.
 
 Never resolve a saved selection by a reused entity ID without proof of registry identity. Separate inventory, settings, and structural YAML. No physical timer action is confirmed by service acceptance or delayed notification alone. Run identity, migration, privacy and timer regression checks before release.
+
+HomeStar independently calculates observed timer deadlines and reconciles them with provider updates. Stale sensor data, service acceptance and delayed notification events cannot confirm physical Echo behavior. Essential functionality belongs in the primary HomeStar installation. Companion provides supplementary sports and weather asset features.

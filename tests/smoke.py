@@ -5,7 +5,7 @@ import datetime
 import os
 
 ROOT = Path(__file__).resolve().parents[1]
-views = yaml.safe_load((ROOT / 'dashboard.example.yaml').read_text())['views']
+views = yaml.safe_load((ROOT / 'tests/legacy-dashboard.yaml').read_text())['views']
 by_path = {v['path']: v['cards'][0] for v in views}
 assert by_path['credits']['type'] == 'custom:homestar-4000-credits'
 cfg, settings, entities, sports, groups, mapping = [by_path[p] for p in ('home', 'settings', 'entities', 'sports-settings', 'lighting-groups', 'room-mapping')]

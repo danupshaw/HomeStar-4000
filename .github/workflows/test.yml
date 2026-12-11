@@ -15,6 +15,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: node --check homestar-4000.js
+      - run: node tests/identity.mjs
+      - run: python tests/check_installation_independence.py
       - run: pip install playwright pyyaml
       - run: playwright install --with-deps chromium
       - run: python tests/smoke.py

@@ -38,6 +38,27 @@ with sync_playwright() as pw:
     assert page.evaluate("""()=>{const o=hsTimerOptions({entities:['timer.active','timer.idle','timer.paused','sensor.echo_next_timer'],paused:true});const items=hsTimerItems(h,o);return items.length===3&&items.some(x=>x.paused)&&items.some(x=>!x.native)&&!items.some(x=>x.id==='timer.idle');}""")
     # Alexa's timestamp can be stale while its reported active timer queue contains a newer countdown.
     assert page.evaluate("""()=>{const now=Date.now(),e=h.states['sensor.echo_next_timer'],a=e.attributes,old=e.state;try{e.state=new Date(now-120000).toISOString();a.sorted_active=[{type:'Timer',status:'ON',triggerTime:now-60000},{type:'Timer',status:'ON',triggerTime:now+180000},{type:'Timer',status:'OFF',triggerTime:now+10000},{type:'Timer',status:'ON',triggerTime:now+60000},{type:'Timer',status:'ON',triggerTime:'invalid'}];const o=hsTimerOptions({entities:['sensor.echo_next_timer','sensor.echo_next_alarm']});const items=hsTimerItems(h,o,now),t=items.find(x=>x.kind==='timer'),alarm=items.find(x=>x.kind==='alarm');if(t?.end!==now+60000||t.remaining!==60||!alarm||alarm.end!==Date.parse(h.states['sensor.echo_next_alarm'].state)||!hsTimerExpiryMatches(e,now+60000))return false;if(hsTimerItems(h,o,now+61000).find(x=>x.kind==='timer')?.end!==now+180000)return false;if(hsTimerItems(h,o,now+181000).some(x=>x.kind==='timer'))return false;if(hsTimerExpiryMatches(e,now+10000))return false;delete a.sorted_active;e.state=new Date(now+240000).toISOString();return hsTimerItems(h,o,now).find(x=>x.kind==='timer')?.end===now+240000;}finally{delete a.sorted_active;e.state=old;}}""")
+    assert page.evaluate("""()=>{
+        const now=Date.now(), id='sensor.example_next_timer';
+        const first={type:'Timer',id:'synthetic-a',triggerTime:now+60000,status:'ON',version:1,timerLabel:'Tea'};
+        const second={...first,id:'synthetic-b',timerLabel:'Bread'};
+        const attrs={sorted_all:JSON.stringify([[0,first],[1,second]]),sorted_active:[first],total_active:99};
+        const entity={entity_id:id,state:new Date(now-10000).toISOString(),attributes:attrs};
+        const hass={states:{[id]:entity}};
+        const opts=hsTimerOptions({entities:[id],paused:true});
+        let rows=hsTimerItems(hass,opts,now);
+        if(rows.length!==2||new Set(rows.map(x=>x.key)).size!==2) return false;
+        if(!rows.some(t=>t.name.endsWith('Tea'))||!rows.some(t=>t.name.endsWith('Bread'))) return false;
+        const tea=rows.find(t=>t.notification==='synthetic-a');
+        attrs.sorted_all=[{...first,status:'PAUSED',version:2,remainingTime:30000},second];
+        rows=hsTimerItems(hass,opts,now);
+        if(rows.length!==2||!rows.some(t=>t.key===tea.key&&t.paused&&t.remaining===30))return false;
+        if(hsTimerExpiryMatches(entity,tea))return false;
+        attrs.sorted_all=[];
+        attrs.sorted_active=[];
+        entity.state=new Date(now+60000).toISOString();
+        return hsTimerItems(hass,opts,now).length===0;
+    }""")
     assert page.evaluate("hsTimerPhrase(420,'Tea')")=='set a timer for 7 minutes called Tea'
     page.evaluate("""async()=>{const o=hsTimerOptions({entities:['timer.idle','sensor.echo_next_timer'],alexa:{'sensor.echo_next_timer':'media_player.echo'}});await hsTimerAction(h,o,'timer.idle','start',240);await hsTimerAction(h,o,'sensor.echo_next_timer','start',420,'Tea');}""")
     assert page.evaluate("calls[0]")==['timer','start',{'entity_id':'timer.idle','duration':'00:04:00'}]
@@ -76,6 +97,24 @@ with sync_playwright() as pw:
     page.get_by_role('button',name='Kitchen Echo Alarm',exact=True).click()
     assert page.locator('homestar-4000-timers .hs-timer-dialog').is_visible()
     page.locator('homestar-4000-timers .hs-timer-dialog').get_by_role('button',name='Close',exact=True).click()
+    page.evaluate("""()=>{
+        const now=Date.now(), attrs=h.states['sensor.echo_next_timer'].attributes;
+        const tea={type:'Timer',id:'example-tea',timerLabel:'Tea',status:'ON',triggerTime:now+90000};
+        attrs.sorted_all=[tea,{...tea,id:'example-bread',timerLabel:'Bread'}];
+        timers.update();
+    }""")
+    page.get_by_role('button',name='Kitchen Echo Timer · Bread',exact=True).click()
+    dialog=page.locator('homestar-4000-timers .hs-timer-dialog')
+    assert dialog.get_by_role('heading',name='Kitchen Echo Timer · Bread').is_visible()
+    assert dialog.get_by_text('Advanced timer diagnostics').is_visible()
+    assert dialog.get_by_text('Individual Alexa timer controls are unavailable.',exact=False).is_visible()
+    dialog.get_by_role('button',name='Close',exact=True).click()
+    assert page.evaluate("""()=>{
+        const host=document.createElement('div');
+        host.innerHTML=c.timersScreen.call({_hass:h,prefs:hsPrefs(base),escape:v=>c.escape(v)});
+        const buttons=[...host.querySelectorAll('[data-timer-key]')].filter(b=>b.textContent.includes('Kitchen Echo Timer'));
+        return buttons.length===2 && buttons[0].dataset.timerKey!==buttons[1].dataset.timerKey;
+    }""")
     assert page.evaluate("hsTickerConfig({pages:[]}).page_mode==='all' && hsTickerConfig({pages:['climate']}).page_mode==='selected'")
     page.set_viewport_size({'width':390,'height':844})
     page.evaluate("show(2)")
