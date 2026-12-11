@@ -1,11 +1,12 @@
-## Version 2.2.0
+## HomeStar 4000+ 2.2.1 — development testing prerelease
 
-- Upgrade existing static dashboards in place: add dedicated Ticker Settings, Timers, Timer Settings and Credits views while retaining existing cards and configuration.
-- Create or reconfigure a HomeStar dashboard with an independent fresh profile, an independent copy of another dashboard, or shared settings with another dashboard. Copy uses the complete effective source configuration, including original dashboard-defined room mappings and entity choices.
-- Complete dashboard JSON export and independent restore; legacy preference backups remain supported.
-- Discover lighting-labeled and clearly named switch-controlled fixtures; retain explicit saved selections and exclusions. Review new suggestions before using room-wide controls.
-- Dedicated timer controls, selected native/Alexa timer countdowns, configurable active-only/always/disabled slideshow page, duration presets, optional estimated expiration alerts and ticker integration.
-- Dashboard and actual installed Companion version displayed at the top of Settings. Credits appear only in their dedicated view.
-- Companion remains at 2.1.0. No backend change, dependency bump or restart required for this dashboard-only release.
+For existing testers: enable this repository's Pre-release switch in Marketplace, back up your dashboard settings, install the update in place, then reload the browser. No Companion update or dashboard recreation is needed.
 
-Before upgrading, export your existing preferences and back up Home Assistant. On an existing static dashboard, open Settings → Dashboard configuration & profiles → Upgrade dashboard views, approve the backup and navigation change, then reload. On a new or existing community dashboard, choose Copy, Share or Fresh explicitly. Copy snapshots can contain personal configuration and are visible to users allowed to read the destination dashboard. Alexa commands are unverified on real devices; native timers require existing timer helpers. Local expiration alerts are estimates, not confirmation of ringing or cancellation.
+- Optimize lighting group and room mapping editors to avoid repeated candidate scans and redundant rebuilds.
+- Collapse main Settings sections except Display & playback; preserve profile copy/share/fresh choices.
+- Group timer sensors by registered device, make device checkboxes visible, automatically match unambiguous Alexa speakers, and clarify timer expiration controls.
+- Move ticker speed into live preview and weather ticker immediately below; clarify all versus selected slideshow pages.
+- Improve mobile layout, prevent ticker preview overlap, replace Entities navigation with a compact dropdown, and repair Top and floating action controls.
+- Preview and explicitly import preference backups with adjacent feedback. Reduce synchronization request bursts and pause shared writes on connection failure.
+
+Testing release only. Companion remains at 2.1.0. Real-device performance, iOS scroll geometry, shared-settings recovery and Alexa actions require live acceptance testing. This is not a public-ready stable release or a Marketplace catalog submission.

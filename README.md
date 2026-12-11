@@ -6,11 +6,24 @@
 
 **Your home information channel.** HomeStar turns Home Assistant into a full-screen, interactive information channel for a wall tablet, browser or kiosk. It includes a retro weather-broadcast theme and an LCARS-inspired theme, with no required backend, separate server or paid subscription.
 
-> **v2.2.0.** Dashboard-only update; HomeStar Companion 2.1.0 remains compatible. Live upgrade verification pending.
+> **v2.2.1 — development prerelease.** Companion 2.1.0 remains compatible. Enable Pre-release for this repository to test; live acceptance pending.
 
 [![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=danupshaw&repository=HomeStar-4000&category=plugin)
 
 > ⚠️ **Important:** This is an independently maintained community project provided without warranty or guaranteed support. Install and use it at your own risk. Please review the Disclaimer, Warranty, and Support section before proceeding.
+
+## HomeStar 4000+ 2.2.1 — development testing prerelease
+
+For existing testers: enable this repository's Pre-release switch in Marketplace, back up your dashboard settings, install the update in place, then reload the browser. No Companion update or dashboard recreation is needed.
+
+- Optimize lighting group and room mapping editors to avoid repeated candidate scans and redundant rebuilds.
+- Collapse main Settings sections except Display & playback; preserve profile copy/share/fresh choices.
+- Group timer sensors by registered device, make device checkboxes visible, automatically match unambiguous Alexa speakers, and clarify timer expiration controls.
+- Move ticker speed into live preview and weather ticker immediately below; clarify all versus selected slideshow pages.
+- Improve mobile layout, prevent ticker preview overlap, replace Entities navigation with a compact dropdown, and repair Top and floating action controls.
+- Preview and explicitly import preference backups with adjacent feedback. Reduce synchronization request bursts and pause shared writes on connection failure.
+
+Testing release only. Companion remains at 2.1.0. Real-device performance, iOS scroll geometry, shared-settings recovery and Alexa actions require live acceptance testing. This is not a public-ready stable release or a Marketplace catalog submission.
 
 ## Version 2.2.0
 
