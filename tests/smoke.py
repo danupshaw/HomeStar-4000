@@ -62,6 +62,8 @@ with sync_playwright() as pw:
     page.evaluate("c.style.display='none';s.style.display='block'")
     page.locator('#hs-theme').select_option('lcars')
     assert page.evaluate('c.screen.dataset.theme') == 'lcars'
+    assert page.locator('homestar-4000-settings .hs-settings-fold').filter(has_text='Slideshow pages').first.evaluate('e=>!e.open')
+    page.locator('homestar-4000-settings .hs-settings-fold > summary').filter(has_text='Slideshow pages').click()
     page.locator('[aria-label="Enable cameras"]').uncheck()
     assert 'cameras' not in page.evaluate('c.pageIds')
     page.locator('[aria-label="Move weather up"]').click()
