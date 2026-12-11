@@ -92,3 +92,7 @@ Version number to be decided after v2.0.0 testing. Roadmap only; do not implemen
 ## v2.1.0 implementation status
 
 Dedicated ticker editor (including existing static dashboards), master switch, three modes, source toggles/order, custom messages with schedules/conditions/expiry/priority, full-content preview and playback, appearance/page selection, independent shortcut toggle, active timer display, and explicitly selected switch-controlled lights implemented. Browser validation and live acceptance remain required. Dedicated Timers page, Alexa write controls, alarm expiration navigation, independent dashboard profiles, and additional themes remain roadmap items. News/RSS uses existing HA entities; no external RSS downloader. Source-specific message scheduling beyond custom announcements can be refined later.
+
+## v2.2.0 implementation
+
+Static navigation upgrade, complete effective configuration backup/copy, explicit fresh/copy/share profiles, separate Ticker Settings and timer views, installed version labels, and safer automatic lighting discovery. Timer controls use native HA helpers and explicitly mapped Alexa speakers; Alexa pause/resume and confirmed ringing detection remain future work. Local estimated expiration alerts are opt-in. Live migration acceptance remains required. Independent versioning: do not bump Companion for dashboard-only changes.

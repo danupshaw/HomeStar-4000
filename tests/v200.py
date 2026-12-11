@@ -12,7 +12,7 @@ with sync_playwright() as pw:
     page.evaluate("""()=>{window.h={states:{},config:{time_zone:'UTC'},callApi:async()=>[],callService:async()=>{}};window.card=document.querySelector('homestar-4000');window.strategy=customElements.get('ll-strategy-dashboard-homestar-4000');}""")
     assert page.evaluate("window.customStrategies.some(x=>x.type==='homestar-4000'&&x.strategyType==='dashboard')")
     result=page.evaluate("""async()=>{const a=await strategy.generate(strategy.getStubConfig(),h);card.setConfig(a.views[0].cards[0]);card.hass=h;return a;}""")
-    assert len(result['views'])==7 and result['views'][-1]['path']=='credits' and result['views'][0]['cards'][0]['climate']==''
+    assert len(result['views'])==10 and result['views'][-1]['path']=='credits' and result['views'][0]['cards'][0]['climate']==''
     page.wait_for_timeout(150)
     assert 'NO THERMOSTAT SELECTED' in page.locator('homestar-4000 .body').inner_text()
     result=page.evaluate("""async()=>{const state=(id,dc)=>({entity_id:id,state:'on',attributes:{device_class:dc,friendly_name:id}});const ids=['sensor.temp','sensor.humidity','climate.demo','camera.demo','media_player.demo','calendar.demo','light.demo','light.hidden','fan.demo','weather.demo'];const home={states:Object.fromEntries(ids.map((x,i)=>[x,state(x,['temperature','humidity'][i])])),entities:{'sensor.temp':{device_id:'d'},'sensor.humidity':{area_id:'a'},'light.hidden':{hidden_by:'user'}},devices:{d:{area_id:'a'}},areas:{a:{name:'Kitchen'}}};return [await strategy.generate(strategy.getStubConfig(),home),await strategy.generate({media:true,cameras:true,calendars:true},home)];}""")
@@ -22,5 +22,5 @@ with sync_playwright() as pw:
     relay=page.evaluate("""async()=>{let calls=[];let fail=false;let h={services:{homestar_companion:{espn_request:{}},rest_command:{homestar_espn:{}}},callWS:async r=>{calls.push(r.domain);if(fail&&r.domain==='homestar_companion')throw Error('down');return {response:{status:200,content:{events:[]}}};}};await hsESPN('football/nfl/teams/1/schedule',h,'relay');fail=true;await hsESPN('football/nfl/teams/1/schedule',h,'relay');return calls;}""")
     assert relay==['homestar_companion','homestar_companion','rest_command'],relay
     assert not errors,errors
-    print('PASS: strategy registration, seven views, empty home, area discovery, hidden entities, private-content opt-in, Companion priority and legacy relay fallback')
+    print('PASS: strategy registration, ten views, empty home, area discovery, hidden entities, private-content opt-in, Companion priority and legacy relay fallback')
     browser.close()

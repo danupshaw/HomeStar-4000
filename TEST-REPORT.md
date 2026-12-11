@@ -53,3 +53,8 @@ The observed smoke failure was a six-view fixture unpack after Credits became vi
 - JavaScript syntax parsed; pure content-engine tests executed for ordering, priority, schedule/condition filtering, active timers, formatting, security and rotation. Browser regression suite and HACS gate added to the one-time publication workflow; results must pass before release. Live update, full UI interaction and actual device selection remain pending. The 2.0.0 stable promotion passed in both repositories; release metadata updated without altering the tested tags.
 
 - First release gate 48631154992: syntax, HACS and first four browser suites passed; v150 failed on an obsolete eight-button navigation count after the separate switch-light section was added. Updated the expected count and explicitly assert presence of the new section. No application logic changes in this retry. Companion gate 48631234806 passed and published v2.1.0.
+
+## v2.2.0 preflight
+
+- JavaScript syntax parsed; direct functional checks passed for profile seed/copy/share/fresh, idempotent static view migration, lighting label eligibility, countdown and generated navigation. Read-only simulation on an existing configured installation retained every original card field and added four views. Private configuration is not included in this repository. No live configuration writes or device actions performed.
+- Browser and HACS validation required before publication; live migration, profile sharing/copying, multi-device behavior, Alexa timer commands and real timer alert timing remain acceptance tests. Companion unchanged.
