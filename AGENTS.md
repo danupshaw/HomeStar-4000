@@ -14,3 +14,9 @@ For every Marketplace release, including hotfixes, put a short, user-facing summ
 
 ## Owner development channel
 Dan wants each completed validated build distributed as a regular numbered GitHub release for normal updates through his existing custom Marketplace repository. Do not require prerelease opt-in. Regular release status is a distribution mechanism, not a declaration of public readiness. Do not submit to the general Marketplace catalog, announce or promote publicly without explicit approval. Dashboard and Companion version independently; do not bump Companion for dashboard-only changes. Keep remote validation restricted to intentional release checkpoints and report failures. Live acceptance remains pending until verified. This owner-specific distribution policy supersedes the generic prerelease recommendation above for owner development builds. Provide a comprehensive development handoff after every completed build.
+
+## Permanent identity and timer standard
+
+Discover dynamically. Identify persistently. Configure individually. Never hardcode the user's installation.
+
+Never resolve a saved selection by a reused entity ID without proof of registry identity. Separate inventory, settings, and structural YAML. No physical timer action is confirmed by service acceptance or delayed notification alone. Run identity, migration, privacy and timer regression checks before release.

@@ -1,0 +1,30 @@
+import {identityInventory,identityBind,identitySelect,identityResolve,identityEligible,identityMigrationPlan} from '../src/identity.mjs';
+function testIdentity(){
+ const check=(v,m)=>{if(!v)throw Error(m)};
+ const a={id:"stable-a",entity_id:"media_player.example_one",device_id:"device-a",platform:"alexa_media"};
+ const b={id:"stable-b",entity_id:"media_player.example_two",device_id:"device-b",platform:"alexa_media"};
+ const live=id=>({[id]:{state:"idle",attributes:{supported_features:512}}});
+ const inv=identityInventory([a,b],{}, {},live(a.entity_id));
+ const ref=identitySelect(a.entity_id,inv,"home-1");
+ const swapped=identityInventory([{...a,entity_id:b.entity_id},{...b,entity_id:a.entity_id}],{}, {},live(b.entity_id));
+ check(identityResolve(ref,swapped,"home-1").entityId===b.entity_id,"swapped IDs");
+ const chained=identityInventory([{...a,entity_id:"media_player.example_three",area_id:"area-a"},b],{},{"area-a":{name:"Renamed"}},{});
+ check(identityResolve(ref,chained,"home-1").row.areaName==="Renamed","area update");
+ check(identityResolve(ref,chained,"home-1").status==="unavailable","unavailable preserved");
+ check(identityResolve(ref,identityInventory([b]),"home-1").status==="removed","removed");
+ check(identityResolve(ref,identityInventory([b],{},{},{},false),"home-1").status==="uncertain","incomplete registry");
+ check(identityResolve(ref,chained,"home-2").status==="unresolved","foreign install");
+ check(identityResolve(ref,identityInventory([{...b,entity_id:a.entity_id}]),"home-1").entityId===null,"ID reuse");
+ check(identityEligible(identityInventory([{...a,disabled_by:"user"},b]),{domains:["media_player"]}).length===1,"disabled");
+ check(identityEligible(identityInventory([])).length===0,"empty");
+ check(identityEligible(identityInventory([a,{...a,entity_id:b.entity_id}])).length===0,"duplicate");
+ const cfg={hs_seed:{entities:{media_players:[a.entity_id],light_names:{"light.example":"Custom"}},timer_options:{alexa:{"sensor.example":a.entity_id}},ticker_options:{row_order:["media:"+a.entity_id],messages:[{text:a.entity_id,condition:"sensor.example"}]}}};
+ const plan=identityMigrationPlan(cfg,swapped,"home-1",{[a.entity_id]:ref.key});
+ check(plan.refs.length===6,"reference coverage");
+ check(plan.refs.filter(x=>x.ref.legacy===a.entity_id).every(x=>x.ref.key===ref.key),"explicit old identity");
+ check(plan.refs.filter(x=>x.ref.legacy==="sensor.example").every(x=>x.status==="unresolved"),"unresolved");
+ check(JSON.stringify(plan)===JSON.stringify(identityMigrationPlan(cfg,swapped,"home-1",{[a.entity_id]:ref.key})),"idempotent journal");
+ check(cfg.hs_seed.entities.media_players[0]===a.entity_id,"source intact");
+ return "PASS: 15 identity assertions: fresh/empty, rename chain, ID reuse, area, unavailable, disabled/duplicate, foreign install, migration review and idempotence";
+}
+console.log(testIdentity());

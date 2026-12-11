@@ -1,3 +1,7 @@
+# 3.0.0 architecture cycle (in development)
+
+See [Identity architecture](docs/IDENTITY-ARCHITECTURE.md). Coordinate with Companion persistent timer engine. Current checkpoint is a tested pure identity kernel; migration and UI integration remain release gates. Do not publish until complete.
+
 # HomeStar roadmap
 
 ## v1.9.0 testing candidate — direct-link distribution
