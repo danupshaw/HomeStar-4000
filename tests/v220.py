@@ -36,12 +36,14 @@ with sync_playwright() as pw:
     page.wait_for_function("hsSync.profile==='legacy' && hsSync.ready && !hsSync.loading")
     assert page.evaluate("c.prefs.theme")=='lcars'
     assert page.evaluate("""()=>{const o=hsTimerOptions({entities:['timer.active','timer.idle','timer.paused','sensor.echo_next_timer'],paused:true});const items=hsTimerItems(h,o);return items.length===3&&items.some(x=>x.paused)&&items.some(x=>!x.native)&&!items.some(x=>x.id==='timer.idle');}""")
+    # Alexa's timestamp can be stale while its reported active timer queue contains a newer countdown.
+    assert page.evaluate("""()=>{const now=Date.now(),e=h.states['sensor.echo_next_timer'],a=e.attributes,old=e.state;try{e.state=new Date(now-120000).toISOString();a.sorted_active=[{type:'Timer',status:'ON',triggerTime:now-60000},{type:'Timer',status:'ON',triggerTime:now+180000},{type:'Timer',status:'OFF',triggerTime:now+10000},{type:'Timer',status:'ON',triggerTime:now+60000},{type:'Timer',status:'ON',triggerTime:'invalid'}];const o=hsTimerOptions({entities:['sensor.echo_next_timer','sensor.echo_next_alarm']});const items=hsTimerItems(h,o,now),t=items.find(x=>x.kind==='timer'),alarm=items.find(x=>x.kind==='alarm');if(t?.end!==now+60000||t.remaining!==60||!alarm||alarm.end!==Date.parse(h.states['sensor.echo_next_alarm'].state)||!hsTimerExpiryMatches(e,now+60000))return false;if(hsTimerItems(h,o,now+61000).find(x=>x.kind==='timer')?.end!==now+180000)return false;if(hsTimerItems(h,o,now+181000).some(x=>x.kind==='timer'))return false;if(hsTimerExpiryMatches(e,now+10000))return false;delete a.sorted_active;e.state=new Date(now+240000).toISOString();return hsTimerItems(h,o,now).find(x=>x.kind==='timer')?.end===now+240000;}finally{delete a.sorted_active;e.state=old;}}""")
     assert page.evaluate("hsTimerPhrase(420,'Tea')")=='set a timer for 7 minutes called Tea'
     page.evaluate("""async()=>{const o=hsTimerOptions({entities:['timer.idle','sensor.echo_next_timer'],alexa:{'sensor.echo_next_timer':'media_player.echo'}});await hsTimerAction(h,o,'timer.idle','start',240);await hsTimerAction(h,o,'sensor.echo_next_timer','start',420,'Tea');}""")
     assert page.evaluate("calls[0]")==['timer','start',{'entity_id':'timer.idle','duration':'00:04:00'}]
     assert page.evaluate("calls[1]")==['media_player','play_media',{'entity_id':'media_player.echo','media_content_type':'custom','media_content_id':'set a timer for 7 minutes called Tea'}]
     page.evaluate("show(1)")
-    assert 'Dashboard v2.3.0' in page.locator('homestar-4000-settings #hs-component-versions').inner_text()
+    assert 'Dashboard v2.3.1' in page.locator('homestar-4000-settings #hs-component-versions').inner_text()
     assert 'Companion v2.1.0' in page.locator('homestar-4000-settings #hs-component-versions').inner_text()
     assert page.locator('homestar-4000-settings').get_by_text('About HomeStar / Credits',exact=True).count()==0
     page.evaluate("show(2)")

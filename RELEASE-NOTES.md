@@ -1,12 +1,9 @@
-## HomeStar 4000+ 2.3.0 — Timers & Alarms
+## HomeStar 4000+ 2.3.1 — Alexa timer countdown recovery
 
-Regular numbered development update for existing custom Marketplace installations. Back up settings and update in place; no Companion update or dashboard recreation is required. On a legacy static dashboard use Settings → Dashboard configuration & profiles → Upgrade dashboard views to refresh the two renamed tab titles if needed.
+Regular numbered development update. Back up preferences, update in place and reload the browser. Companion 2.1.0 is unchanged; no dashboard recreation or migration is required.
 
-- Reorder current ticker messages directly, with drag handles and arrow buttons. Priority announcements retain precedence.
-- Select timer and alarm devices together, expand individual sensors, see full and partial selections, retain list scroll/filter/expanded state and receive adjacent save feedback.
-- Display device-friendly timer names and next-alarm times. Open controls from a timer or alarm row.
-- Start timers and alarms from the dedicated view and slideshow popups, including the slideshow display menu when no timer is active.
-- Alexa alarms use a selected Echo and custom voice command, e.g. set an alarm for 6:00 AM. Dismiss display and stop on Echo are distinct; stopping timers may stop multiple timers on that Echo. Alexa alarm cancellation by reported time is best effort and requires confirmation.
-- Existing whole-device selections include discovered alarm sensors; individual selections are retained. No backend change.
+- Use the earliest future expiration reported in Alexa Media Player's active timer details when available, instead of a stale next-timer timestamp that can hide successfully created timers. Fall back to the ordinary timestamp for integrations without usable details.
+- Keep the existing native timer and Alexa command paths, alarm creation/cancellation, selection and profile settings. Countdown, ticker and timer controls share the corrected timer lookup. Estimated expiration tracking recognizes a newer countdown on the same Echo without treating it as the previous timer.
+- Clarify that starting an Echo timer sends a command and that sensor confirmation may take time; avoid duplicate requests.
 
-Development release, not a catalog submission or declaration of public readiness. HA/Echo service acceptance does not prove the spoken command succeeded. Next-alarm sensors only expose what the integration reports; real-device alarm/stop, iOS selection behavior, ticker touch drag and live upgrade verification remain pending.
+Development release, not a public-readiness declaration or Marketplace catalog submission. The next future timer is shown per selected sensor; this is not a full queue editor. Alexa sensor reports and estimated expiration do not prove audible ringing or successful cancellation. Live acceptance and update-dialog verification remain pending.
