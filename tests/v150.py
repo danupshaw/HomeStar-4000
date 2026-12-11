@@ -23,14 +23,14 @@ with sync_playwright() as p:
  page.wait_for_function('hsSync.ready && !hsSync.pending && !!hsSync.dashboardDefault')
  assert page.locator('.hs-shortcut').get_attribute('href')=='/example-home'
  assert page.locator('.hs-shortcut ha-icon').get_attribute('icon')=='mdi:home-heart'
- page.evaluate('show(1)');assert '22 shared categories' in page.locator('#hs-scope-count').inner_text()
+ page.evaluate('show(1);s.shadowRoot.querySelectorAll(".hs-settings-fold").forEach(x=>x.open=true)');assert '22 shared categories' in page.locator('#hs-scope-count').inner_text()
  assert page.evaluate('s.shadowRoot.querySelectorAll(".section")[s.shadowRoot.querySelectorAll(".section").length-1].querySelector("h2").textContent')=='Settings synchronization'
  page.locator('#hs-scopes select').first.select_option('device');assert '1 device-specific' in page.locator('#hs-scope-count').inner_text()
  assert page.locator('homestar-4000-settings .hs-floating-save').is_visible()
  page.locator('#hs-shortcut-path').select_option('');page.wait_for_function('!hsSync.pending');assert page.evaluate('c.prefs.shortcut_path')==''
  page.locator('#hs-shortcut-path').select_option('/example-home');page.wait_for_function('!hsSync.pending');assert page.evaluate('c.prefs.shortcut_path')=='/example-home'
  page.locator('#hs-shortcut-path').select_option('/dashboard-fans');page.wait_for_function('!hsSync.pending');assert page.evaluate('c.prefs.shortcut_icon')=='phu:ceiling-fan-alt';assert page.locator('#hs-shortcut-path option[value="/restricted-dash"]').count()==0;page.locator('#hs-shortcut-path').select_option('/example-home');page.wait_for_function('!hsSync.pending')
- page.evaluate('show(2)');assert page.locator('.hs-entity-nav button').count()==9;assert page.locator('.hs-entity-nav button').filter(has_text='Switch-controlled lights').count()==1;assert not page.locator('.hs-sort-dialog').first.is_visible();page.get_by_role('button',name='Sort media player order').click();page.get_by_role('button',name='Move media_player.b up').click();page.wait_for_function('!hsSync.pending');assert page.evaluate('c.cfg.media_players[0]')=='media_player.b';page.get_by_role('button',name='Done',exact=True).click()
+ page.evaluate('show(2)');assert page.locator('#hs-entity-select option').count()==10;assert page.locator('#hs-entity-select option').filter(has_text='Switch-controlled lights').count()==1;assert not page.locator('.hs-sort-dialog').first.is_visible();page.get_by_role('button',name='Sort media player order').click();page.get_by_role('button',name='Move media_player.b up').click();page.wait_for_function('!hsSync.pending');assert page.evaluate('c.cfg.media_players[0]')=='media_player.b';page.get_by_role('button',name='Done',exact=True).click()
  page.get_by_role('button',name='Sort camera order').click();page.get_by_role('button',name='Move camera.b up').click();page.wait_for_function('!hsSync.pending');assert page.evaluate('c.cfg.cameras[0]')=='camera.b'
  # actual pointer drag, not just arrows
  def drag(a,b):

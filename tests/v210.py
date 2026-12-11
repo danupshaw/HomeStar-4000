@@ -27,6 +27,7 @@ with sync_playwright() as pw:
     assert page.evaluate("c.shadowRoot.querySelector('.hs-shortcut').hidden")
     assert page.evaluate("c.prefs.shortcut_path")=='/example-dashboard'
     page.evaluate("c.style.display='none';s.style.display='block'")
+    page.evaluate("s.shadowRoot.querySelectorAll('.hs-settings-fold').forEach(x=>x.open=true)")
     page.locator('homestar-4000-settings #hs-open-ticker').click()
     page.wait_for_function("!s.shadowRoot.querySelector('#hs-ticker-page').hidden")
     assert 'Ticker disabled' in page.locator('homestar-4000-settings .hs-preview-status').inner_text()

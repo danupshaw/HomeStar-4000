@@ -49,7 +49,7 @@ with sync_playwright() as pw:
     page.evaluate("show(3)")
     assert 'Active Timer' in page.locator('homestar-4000-timers #hs-timer-rows').inner_text()
     page.evaluate("show(4)")
-    assert page.locator('homestar-4000-timer-settings').get_by_role('heading',name='Timer sources').is_visible()
+    assert page.locator('homestar-4000-timer-settings').get_by_role('heading',name='Timer devices').is_visible()
     assert not errors,errors
     print('PASS: preserve original configuration, idempotent upgrade, source copy/share/fresh, profile isolation, lighting, timer actions/countdowns, version header and dedicated views')
     browser.close()

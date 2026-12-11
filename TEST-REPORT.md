@@ -60,3 +60,7 @@ The observed smoke failure was a six-view fixture unpack after Credits became vi
 - Browser and HACS validation required before publication; live migration, profile sharing/copying, multi-device behavior, Alexa timer commands and real timer alert timing remain acceptance tests. Companion unchanged.
 
 - First 2.2.0 CI run 48680808809: HACS and nine earlier browser suites passed; v2.1 ticker test timed out because the legacy standalone fixture's about:blank pathname was mistaken for an HA dashboard path. Publication was skipped. Fixed protocol detection and added regression coverage for automation/ambiguous recording-light switches discovered during local review. Revalidation required.
+
+## 2.2.1 development preflight
+
+JavaScript syntax and pure logic checks passed for device grouping, device-wide selection, auto speaker matching, countdown-only override, preserving legacy selected timer IDs and migrating ticker coverage. Read-only inspection of an actual Alexa device confirmed two timer sensor entities and one Alexa media player on the same registry device. No live configuration or timer commands were written. Mobile rendering, scroll behavior, latency, sync reconnection, staged backup restore and full CI remain unverified. Existing browser test expectations for the revised navigation and settings collapse have been updated; a new mobile acceptance pass remains required before publishing.

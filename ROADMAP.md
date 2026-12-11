@@ -96,3 +96,13 @@ Dedicated ticker editor (including existing static dashboards), master switch, t
 ## v2.2.0 implementation
 
 Static navigation upgrade, complete effective configuration backup/copy, explicit fresh/copy/share profiles, separate Ticker Settings and timer views, installed version labels, and safer automatic lighting discovery. Timer controls use native HA helpers and explicitly mapped Alexa speakers; Alexa pause/resume and confirmed ringing detection remain future work. Local estimated expiration alerts are opt-in. Live migration acceptance remains required. Independent versioning: do not bump Companion for dashboard-only changes.
+
+## 2.2.1 development — post-upgrade mobile feedback
+
+- Preserve working dashboard copy/share/fresh profiles. Collapse all main Settings sections except Display & playback, including profile management and synchronization.
+- Reduce lighting-editor repeated candidate scans, repeated room options and unrelated rebuilds; verify performance on a populated mobile installation.
+- Mobile: ticker preview stays in normal document flow, controls reflow within narrow screens, speed is in the preview and weather controls immediately below. Explicit all/selected ticker coverage with legacy behavior retained.
+- Single sticky Entities selector, scroll to actual scroll container top, responsive bottom controls and combined floating Save/Top without duplicate overlays.
+- Group timer sensors by registered HA device; automatically match an unambiguous Alexa media player on the same device; preserve legacy selections and offer countdown-only/manual mapping. Clarify expiration text. A next-timer sensor may expose only the next timer, not the complete queue.
+- Stage JSON backup file, show filename/categories, explicit Import backup button and adjacent result; pause shared writes on synchronization failure and read in smaller batches.
+- Dashboard-only candidate; Companion 2.1.0 unchanged. No release or remote CI initiated yet. Syntax and pure grouping/coverage checks passed; browser regressions and populated in-place acceptance pending.
