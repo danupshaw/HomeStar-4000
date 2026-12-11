@@ -58,3 +58,5 @@ The observed smoke failure was a six-view fixture unpack after Credits became vi
 
 - JavaScript syntax parsed; direct functional checks passed for profile seed/copy/share/fresh, idempotent static view migration, lighting label eligibility, countdown and generated navigation. Read-only simulation on an existing configured installation retained every original card field and added four views. Private configuration is not included in this repository. No live configuration writes or device actions performed.
 - Browser and HACS validation required before publication; live migration, profile sharing/copying, multi-device behavior, Alexa timer commands and real timer alert timing remain acceptance tests. Companion unchanged.
+
+- First 2.2.0 CI run 48680808809: HACS and nine earlier browser suites passed; v2.1 ticker test timed out because the legacy standalone fixture's about:blank pathname was mistaken for an HA dashboard path. Publication was skipped. Fixed protocol detection and added regression coverage for automation/ambiguous recording-light switches discovered during local review. Revalidation required.
