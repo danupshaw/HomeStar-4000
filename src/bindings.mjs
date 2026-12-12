@@ -11,7 +11,8 @@ function hsInventory(){
  value.origin=hsSync.user;
  value.devicesComplete=r?.devicesComplete;
  value.evidence=new Map();
- for(const group of [...Object.values(hsSync.remote),...Object.values(hsSync.local?._links||{})]){
+ for(const g of Object.keys(HS_SYNC_GROUPS)){
+  const group=hsScope(g)==='device'?(g==='bindings'?hsSync.local.hs_base_links:hsSync.local._links?.[g]):hsSync.remote[g];
   const proof=group?._hs||group?.hs_base_links||group;
   if(proof?.origin!==value.origin)continue;
   for(const [id,key] of Object.entries(proof.keys||{})){
@@ -54,8 +55,8 @@ function hsProof(inv,id){
  if(id.startsWith('device:'))return inv.devices[id.slice(7)]?id:null;
  return identitySelect(id,inv,inv.origin).key;
 }
-// Keep first observations separate from saved settings. Only the active
-// installation's original profile is eligible. Never fill a foreign proof.
+// A saved key (including a blocked null) ends legacy lookup for that reference.
+// Old browser observations are migration input only. No new sidecar is written.
 function hsLegacyLinks(group,inv,g,existing,profile=hsSync.profile){
  if(!inv?.enforce||!g||!hsSync.initialized||profile!==hsSync.profile||existing&&existing.origin!==inv.origin)return existing;
  const refs=hsReferences(group,inv);
@@ -63,49 +64,91 @@ function hsLegacyLinks(group,inv,g,existing,profile=hsSync.profile){
  const bucket=hsAccountKey()+'.observed.v1.'+hsScope(g)+'.'+g;
  const cache=hsSync.observed??=new Map();
  if(!cache.has(bucket))cache.set(bucket,hsRead(bucket)||{});
- const saved=cache.get(bucket),keys={...existing?.keys};
+ const saved=cache.get(bucket),keys={...existing?.keys},evidence={...existing?.evidence};
  let changed=false;
+ function record(id,key,kind){
+  keys[id]=key;evidence[id]=kind;changed=true;
+ }
  for(const {ref:{legacy:id}} of refs){
   if(hsOwn(keys,id))continue;
-  if(id.startsWith('area:')){keys[id]='literal';continue;}
-  if(hsOwn(saved,id)){keys[id]=saved[id];continue;}
+  if(id.startsWith('area:')){record(id,'literal','label');continue;}
   if(!inv.complete||!hsSync.ready)continue;
-  if(id.startsWith('device:')){
-   const device=inv.devices[id.slice(7)];
-   if(!device||device.disabled_by||!inv.devicesComplete)continue;
-   keys[id]=id;
-  }else{
-   const row=inv.byId.get(id),state=hsSync.hass.states?.[id];
-   if(!row){
-    // A subsequent occupant of a previously absent address needs review.
-    if(!state&&inv.byId.size){saved[id]=null;changed=true;}
-    continue;
-   }
-   if(inv.ambiguous.has(row.key)||row.disabled||row.hidden)continue;
-   if(!state){hsSync.waitingStates?.add(id);continue;}
-   if(state.entity_id!==id)continue;
-   const display=hsSync.hass.entities?.[id];
-   if(display?.id&&display.id!==row.key.slice(9)||display?.device_id&&display.device_id!==row.deviceId)continue;
-   if(row.deviceId&&(!inv.devicesComplete||!inv.devices[row.deviceId]))continue;
-   // Another binding within this profile can already prove a rename or reuse.
-   const prior=inv.evidence.get(id);
-   if(prior?.size>1||prior?.size===1&&!prior.has(row.key))continue;
-   if(group.timer_options?.alexa){
-    const player=group.timer_options.alexa[id];
-    if(player&&(!row.deviceId||inv.byId.get(player)?.deviceId!==row.deviceId))continue;
-   }
-   keys[id]=row.key;
+  const prior=inv.evidence.get(id);
+  if(hsOwn(saved,id)){
+   const key=saved[id];
+   // Even after a rename, transfer the original observation, never the new occupant.
+   if(!key||prior?.size&&!prior.has(key)||prior?.size>1)record(id,null,'ambiguous');
+   else record(id,key,'inferred');
+   continue;
   }
-  saved[id]=keys[id];changed=true;
+  if(id.startsWith('device:')){
+   if(!inv.devicesComplete)continue;
+   record(id,id,'registry');continue;
+  }
+  const row=inv.byId.get(id),state=hsSync.hass.states?.[id];
+  if(!row){
+   if(inv.byId.size)record(id,null,'ambiguous');
+   continue;
+  }
+  if(!state&&!row.disabled&&!row.hidden){hsSync.waitingStates?.add(id);continue;}
+  if(row.deviceId&&!inv.devicesComplete)continue;
+  const display=hsSync.hass.entities?.[id],player=group.timer_options?.alexa?.[id];
+  if(inv.ambiguous.has(row.key)||state&&state.entity_id!==id||
+     display?.id&&display.id!==row.key.slice(9)||
+     display?.device_id&&display.device_id!==row.deviceId||
+     row.deviceId&&!inv.devices[row.deviceId]||
+     prior?.size>1||prior?.size===1&&!prior.has(row.key)||
+     player&&(!row.deviceId||inv.byId.get(player)?.deviceId!==row.deviceId)){
+   record(id,null,'ambiguous');continue;
+  }
+  // A consistent first sighting cannot prove ownership before tracking began.
+  record(id,row.key,'inferred');
  }
- if(changed)try{localStorage.setItem(bucket,JSON.stringify(saved));}catch{/* Session-only continuity if storage is unavailable. */}
- return {origin:inv.origin,keys};
+ return changed?{...existing,origin:inv.origin,keys,evidence}:existing;
+}
+
+// Persist only identity metadata. Do not save projected IDs, normalize settings,
+// promote browser overrides or copy private device settings to the server.
+function hsMigrateBindings(){
+ if(!hsSync.ready||hsSync.pending||hsSync.loading||hsSync.lastError||!hsSync.registry?.complete)return;
+ const inv=hsInventory();
+ const configs=[...hsSync.cards].filter(c=>c.isConnected).map(c=>c.baseCfg||c.cfg)
+  .filter(c=>c&&hsProfileId(c)===hsSync.profile&&(!c.hs_dashboard_path||!hsDashboardPath()||c.hs_dashboard_path===hsDashboardPath()));
+ if(!configs.length||!inv?.enforce)return;
+ const cfg=configs.find(c=>c.type==='custom:homestar-4000')||configs[0];
+ const raw=hsRaw(cfg),updates=[];
+ for(const g of Object.keys(HS_SYNC_GROUPS)){
+  const base=g==='bindings',field=base?'hs_base_links':'_hs';
+  const original=base?raw.hs_base_links:raw._links?.[g];
+  let links=original;
+  if(base){
+   for(const c of configs)if(!c.hs_dynamic)links=hsLegacyLinks(hsConfigBase(c),inv,g,links);
+  }else links=hsLegacyLinks(hsGroup(raw,g),inv,g,links);
+  if(links===original)continue;
+  if(hsScope(g)==='device'){
+   const old=hsSync.local;
+   hsSync.local=base?{...old,hs_base_links:links}:{...old,_links:{...old._links,[g]:links}};
+   try{hsPersistLocal();}catch{hsSync.local=old;hsStatus('Device identity could not be saved. Check browser storage.');}
+  }else{
+   const expected=hsSync.remote[g]??null;
+   updates.push([g,{...expected,[field]:links},expected]);
+  }
+ }
+ for(const [g,value,expected] of updates){
+  hsSync.remote[g]=value;hsQueue(g,value,expected,true);
+ }
+}
+function hsScheduleMigration(){
+ if(hsSync.migrationScheduled)return;
+ hsSync.migrationScheduled=true;
+ queueMicrotask(()=>{hsSync.migrationScheduled=false;hsMigrateBindings();});
 }
 function hsLookup(inv,id,links){
  const key=links?.origin===inv.origin&&hsOwn(links.keys||{},id)?links.keys[id]:null;
  const area=id.startsWith('area:');
  if(area&&(!key||key==='literal'))return {value:id.slice(5),status:key?'custom label':'review label'};
  if(!key){
+  if(links?.evidence?.[id]==='ambiguous')return {status:'ambiguous'};
   if(!hsSync.registry||!hsSync.initialized||hsSync.waitingStates?.has(id))return {status:'loading'};
   if(!inv.complete||id.startsWith('device:')&&!inv.devicesComplete)return {status:'uncertain'};
   const row=inv.byId.get(id);
@@ -173,7 +216,12 @@ function hsBindGroup(group,g,original){
  if(!refs.length)return group;
  const keys=Object.fromEntries(refs.map(({ref:{legacy:id}})=>[id,hsProof(inv,id)]));
  if(Object.values(keys).includes(null))throw Error('Wait for the device registry and retry.');
- return {...group,_hs:{origin:inv.origin,keys}};
+ const before=hsLegacyLinks(original||{},inv,g,original?._hs),evidence={};
+ for(const [id,key] of Object.entries(keys)){
+  const old=Object.keys(before?.keys||{}).find(k=>before.keys[k]===key);
+  evidence[id]=old?(before.evidence?.[old]||'registry'):'selected';
+ }
+ return {...group,_hs:{origin:inv.origin,keys,evidence}};
 }
 function hsPortable(base,raw,p){
  // Preserve both the raw spelling and its proof, including unavailable rows.
@@ -199,7 +247,8 @@ function hsPortable(base,raw,p){
     }
    }
   }
-  if(Object.keys(keys).length)out._links={...out._links,[g]:{origin:hsInventory().origin,keys}};
+  const evidence={...baseLinks?.evidence,...current?.evidence};
+  if(Object.keys(keys).length)out._links={...out._links,[g]:{origin:inv.origin,keys,evidence}};
  }
  return out;
 }
@@ -236,12 +285,20 @@ function hsReviewButton(card,section){
     const info=hsLookup(inv,id,links);
     return !info.value&&!['loading','uncertain'].includes(info.status);
    });
-   if(!ids.length&&!before)continue;
+   const inferred=all.filter(id=>links?.evidence?.[id]==='inferred'&&hsLookup(inv,id,links).value);
+   if(!ids.length&&!before&&!inferred.length)continue;
    count++;add('h3',label+' · '+hsScope(g));
    const fields=new Map();
-   for(const id of ids){
+   const optional=add('details','');
+   if(inferred.length){
+    const title=document.createElement('summary');
+    title.textContent='Inferred matches ('+inferred.length+') · check if a device was replaced before tracking began';
+    optional.append(title);
+   }else optional.remove();
+   for(const id of [...ids,...inferred]){
     const {value,status}=hsLookup(inv,id,links);
-    const field=add('label',id+' · '+status+(value?' → '+value:''));
+    const field=add('label',id+' · '+(inferred.includes(id)?'inferred · ':'')+status+(value?' → '+value:''));
+    if(inferred.includes(id))optional.append(field);
     field.style.display='block';
     const sel=document.createElement('select');sel.style.cssText='display:block;width:100%;margin-bottom:10px';
     sel.append(new Option('Leave unchanged',''));
@@ -273,12 +330,13 @@ function hsReviewButton(card,section){
     try{
      if(gen!==hsSync.generation||hsSync.pending||!hsSync.ready||!hsEqual(raw,hsRaw(cfg))||hsSync.registry!==registry)throw Error('Settings or registry changed. Reopen review.');
      const keys=links?.origin===inv.origin?{...links.keys}:{};
-     for(const [id,sel] of fields)if(sel.value)keys[id]=sel.value;
-     const next={origin:inv.origin,keys};
+     const evidence=links?.origin===inv.origin?{...links.evidence}:{};
+     for(const [id,sel] of fields)if(sel.value){keys[id]=sel.value;evidence[id]='confirmed';}
+     const next={origin:inv.origin,keys,evidence};
      if(hsEqual(links,next)||![...fields.values()].some(x=>x.value))return;
      const selected=all.map(id=>keys[id]).filter(x=>x&&x!=='literal');
      if(new Set(selected).size!==selected.length)throw Error('Two references point to the same resource. Check your selections.');
-     const value=g==='bindings'?{hs_base_links:next}:{...group,_hs:next};
+     const value=g==='bindings'?{...(hsScope(g)==='shared'?hsSync.remote[g]:{}),hs_base_links:next}:{...group,_hs:next};
      const backup={version:2,profile:hsSync.profile,scope:hsSync.scope,device:hsSync.local,shared:hsSync.remote,preferences:hsPortable(source,raw,hsPrefs(source)),base:hsConfigBase(source)};
      hsDownloadJson('homestar-before-review.json',backup);
      if(localStorage.getItem(key)==null)localStorage.setItem(key,JSON.stringify(backup));
@@ -292,7 +350,7 @@ function hsReviewButton(card,section){
      dialog.close();hsNotify();
     }catch(e){result.textContent=e.message;}
    };
-   if(!ids.length)save.hidden=true;
+   if(!ids.length&&!inferred.length)save.hidden=true;
    const registry=hsSync.registry;
   }
   if(!count)add('p',hsSync.waitingStates?.size||!inv.devicesComplete?'Waiting for source information.':'No saved references need review.');

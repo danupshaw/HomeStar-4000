@@ -104,3 +104,11 @@ The new test loads tagged 2.3.1 against a populated synthetic account. One path 
 All 15 identity assertions, syntax, embedded module comparison, installation-reference guard, release version and summary checks and Git whitespace checks passed. The JavaScript SHA-256 is `d1effd5d5761aa5946e82e924d8b3addb1b39d74b335831806408d8f95b291a9`.
 
 The browser tests supply HA state and registry responses. Actual installation, recovery on the original profile, replaced hardware before first observation, native iOS layout and the Marketplace update dialog require live acceptance. No Companion release, live preference change or physical device action is part of this correction.
+
+## 2.4.2 registry binding migration
+
+All 14 local Chromium 92 / Playwright suites and 15 identity assertions passed. The new test uses isolated browser contexts connected to one synthetic HA preference service. A legacy player and thermostat are migrated, renamed and replaced at their former addresses. A clean browser displays the original recording and temperature. Removing the original player leaves it unresolved. A device-only camera follows its own rename on its browser without exposing it to the other context.
+
+The test also covers an existing explicit weather binding, an earlier 2.4.1 observation followed by ID reuse, conflicting device evidence, unchanged backup and extension data, and no repeated writes after migration. The review suite verifies that confirming an ambiguous entry leaves an unrelated inference labeled as inferred. The populated upgrade test permits metadata-only writes and checks all other saved fields for changes.
+
+Syntax, build consistency, installation-reference guard, release summary, version and whitespace checks passed. Resource SHA-256 is `b044237d99c37bf1b31a51c6623cf74d15040434f73b1a7f134acbd63c056881`. Actual Marketplace installation and synchronization between live browsers remain owner acceptance checks. No physical device actions or live preference writes were used.

@@ -44,7 +44,7 @@ with sync_playwright() as pw:
           window.mount=type=>{let card=document.createElement('homestar-4000-'+type);card.setConfig(cfg);document.body.append(card);card.hass=h;return card;};
           window.c=mount('settings');
         }""")
-        page.wait_for_function('hsSync.ready&&!hsSync.loading&&hsSync.registry')
+        page.wait_for_function('hsSync.ready&&!hsSync.loading&&!hsSync.pending&&hsSync.registry')
     boot(True)
     page.evaluate("""async()=>{
       localStorage.setItem('history','[1,2,3]');
@@ -56,11 +56,12 @@ with sync_playwright() as pw:
     assert page.evaluate("hsPrefs(cfg).theme==='lcars'&&hsPrefs(cfg).entities.cameras[0]==='camera.old'&&hsPrefs(cfg).entities.cameras[1].startsWith('!unresolved:')")
     page.evaluate("""()=>{c.shadowRoot.querySelectorAll('button').forEach(b=>{if(b.textContent==='Review saved references')b.click()})}""")
     review=page.locator('homestar-4000-settings dialog')
-    assert review.locator('select').count()==1
+    assert review.locator('select:visible').count()==1
     assert 'camera.missing' in review.inner_text()
-    review.locator('select').first.select_option('registry:r4')
+    review.locator('select:visible').first.select_option('registry:r4')
     review.get_by_role('button',name='Confirm reviewed selections').first.click()
     page.wait_for_function("hsPrefs(cfg).entities.cameras[1]==='camera.other'&&!hsSync.loading&&!hsSync.pending")
+    assert page.evaluate("hsSync.remote.cameras._hs.evidence['camera.missing']==='confirmed'&&hsSync.remote.cameras._hs.evidence['camera.old']==='inferred'")
     assert page.evaluate("JSON.parse(localStorage.getItem(hsAccountKey()+'.before-review.cameras.shared')).shared.cameras.cameras[0]==='camera.old'")
     page.evaluate("""async()=>{
       const options=hsTimerOptions({devices:['device:sp'],alerts:true,paused:true,alexa:{[amp]:player}});

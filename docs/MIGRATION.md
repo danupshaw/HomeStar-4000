@@ -12,12 +12,14 @@ Export complete dashboard backup captures dashboard configuration plus effective
 ## Lighting
 Switch fixtures are discovered using visible, non-diagnostic entity names or lighting labels. Device labels alone are used for a single eligible switch, not arbitrary outlets of multi-channel devices. Soft switches, indicators and unrelated appliances are not suggested. In Entities, explicit saved switch selections override automatic discovery; an empty selection means none. Use automatic lighting discovery to return to suggestions. Review fixture membership and room mapping before bulk control. Security floodlights are native light entities and subject to explicit selections/exclusions. No registry changes.
 
-## Upgrading to 2.4.1
+## Upgrading to 2.4.2
 
-1. Keep a backup. Update the existing Marketplace plugin in place. Reload the dashboard on each display with its existing user, browser and profile. Leave site data intact.
+1. Keep a backup. Update the existing Marketplace plugin in place. Start on the browser that last ran 2.4.1. Wait for shared preferences to finish saving before opening a second browser with the same HA account and profile. Leave site data intact.
 2. Allow registry and preference loading to finish. Check the temperature, fan status, Now Playing, weather and previously selected timer sources. A stopped player or idle fan can still report a valid state.
 3. Check **Settings → Dashboard configuration & profiles → Review saved references** if a source remains missing. Confirm only entries you recognize. If the registry is unavailable, reconnect before making changes. A source reporting unavailable can retain its correct identity.
 4. Confirm a group only after checking its mappings. Keep the downloaded recovery file private. Original group recovery remains available on the browser that saved it. A full dashboard restore creates an independent profile. Foreign registry proofs require review.
 5. In **Timers & Alarms Settings**, expand **Timer Monitor** for the current status, source count and [monitoring limitations](TIMER-ARCHITECTURE.md).
 
-The correction reads the original configuration and records first observations separately in the browser. It leaves existing backups, YAML, synchronized selections and Home Assistant history in place. A 2.4.0 display failure alone does not require restoring a backup. If a source was replaced before its first registry observation, check that it is the intended device before using controls.
+A display failure on 2.4.0 alone does not require a restore. Keep the original configuration, site data and backups. The dashboard migrates registry metadata automatically. Shared selections follow their registry entries across browsers while device-specific overrides remain local.
+
+If an address was reused before tracking started, expand **Inferred matches** in review. Check the current device against your own records and select the intended entry to confirm or correct the association. Once established, a missing registry identity will stay missing until it returns or you explicitly change the selection. A previously established key always takes priority over a 2.4.1 browser observation. If two browsers have different early observations, use the one with the earliest reliable history first.

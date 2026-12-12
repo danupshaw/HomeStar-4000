@@ -22,3 +22,7 @@ Edit the runtime modules in src and the surrounding application in homestar-4000
 ### 2.4.1 corrective checks
 
 Fetch v2.3.1 and v2.4.0 before running tests/v241.py. The upgrade must recover readable values, including during a delayed registry response and after a request fails. Check the rendered screens, scoped settings and timing of late state arrival. Preserving stored strings alone is insufficient.
+
+### 2.4.2 migration checks
+
+Run tests/v242.py with two clean browser contexts and one synthetic user-data store. Confirm that subsequent opens perform no repeated migration writes. The v241 test permits binding metadata writes and compares the remaining group fields to their original values. The v240 test checks confirmation and inference independently.

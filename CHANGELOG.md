@@ -1,5 +1,14 @@
 # Changelog
 
+## HomeStar 4000+ 2.4.2
+
+**After updating, open HomeStar first on the browser you used with 2.4.1.** Keep its site data and allow settings to finish syncing before opening another display. Existing preferences and backups stay in place.
+
+- HomeStar saves registry bindings with shared Home Assistant preferences or the browser's device-specific settings. If an entity is renamed, a different device taking its old ID cannot inherit an established selection.
+- In **Settings → Dashboard configuration & profiles → Review saved references**, check **Inferred matches** if you replaced devices before tracking began. HomeStar leaves conflicting references inactive until you confirm the intended resource.
+
+No Companion update is required.
+
 ## HomeStar 4000+ 2.4.1
 
 **Update in place and reload HomeStar on each display.** Keep your existing profile, browser data and backups. You do not need to reset the dashboard or reselect your devices.

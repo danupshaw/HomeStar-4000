@@ -31,12 +31,15 @@ fixture = """mode=>{
  add('media_player.music','playing',{friendly_name:'Test player',media_title:'Test recording'});
  add('sensor.power','417',{unit_of_measurement:'W'});
  for(const k of ['timer','alarm'])add('sensor.next_'+k,new Date(Date.now()+600000).toISOString(),{device_class:'timestamp'},{platform:'alexa_media',device_id:'box'});
- window.writes=0;window.tries=0;window.mode=mode;
+ window.edits=0;window.writes=0;window.tries=0;window.mode=mode;
  window.h={states,entities,devices,areas:{},connection:{connected:true},user:{id:'sample'},config:{time_zone:'UTC'},
  callApi:async(method,path)=>path.startsWith('calendars/calendar.test?')?[{summary:'Test visit',start:{dateTime:new Date().toISOString()},end:{dateTime:new Date(Date.now()+60000).toISOString()}}]:[],
  callWS:async({type,key,value})=>{
  if(type==='frontend/get_user_data')return {value:JSON.parse(localStorage.getItem(key))};
- if(type==='frontend/set_user_data'){writes++;localStorage.setItem(key,JSON.stringify(value));return {};}
+ if(type==='frontend/set_user_data'){writes++;
+ const prefs=v=>{const {_hs,hs_base_links,...rest}=v||{};return JSON.stringify(rest);};
+ if(prefs(value)!==prefs(JSON.parse(localStorage.getItem(key))))edits++;
+ localStorage.setItem(key,JSON.stringify(value));return {};}
  if(type==='config/entity_registry/list'){
   tries++;
   if(window.mode==='delay')await new Promise(ok=>window.release=ok);
@@ -66,7 +69,7 @@ check="""async()=>{
  const timers=hsTimerItems(h,c.prefs.timer_options);
  verify(timers.length===2&&timers.some(x=>x.kind==='alarm')&&timers.some(x=>x.kind==='timer'),'timers and alarms');
  verify(!c.timersScreen().includes(HS_TIMER_MONITORING_NOTICE),'rotating disclaimer');
- verify(!writes&&localStorage.getItem('unchanged')==='original','destructive upgrade');
+ verify(!edits&&writes>0&&localStorage.getItem('unchanged')==='original','destructive upgrade');
 }"""
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or None,args=['--no-sandbox'])
@@ -102,6 +105,7 @@ with sync_playwright() as pw:
             assert page.evaluate("hsSync.waitingStates.has('sensor.temp')")
             page.evaluate("h.states={...h.states,'sensor.temp':late};c.hass=h")
             page.wait_for_function("c.room(c.cfg.rooms[0]).temp===73")
+        page.wait_for_function('!hsSync.pending&&!hsSync.loading')
         page.evaluate(check)
         page.evaluate("""async()=>{
          for(const [old,id] of [['sensor.temp','sensor.second'],['sensor.second','sensor.third']]){

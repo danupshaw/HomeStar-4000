@@ -1,4 +1,4 @@
-/* HomeStar 4000+ v2.4.1 — local HA card; native entity dialogs */
+/* HomeStar 4000+ v2.4.2 — local HA card; native entity dialogs */
 // Low-order geocentric solar/lunar orbital model; display illumination as an estimate.
 function hsMoon(now=new Date()) {const d=now.getTime()/86400000-10957.5,r=Math.PI/180,M=(357.5291+.98560028*d)*r,Ms=(134.963+13.064993*d)*r,F=(93.272+13.229350*d)*r,L=(218.316+13.176396*d)*r+6.289*r*Math.sin(Ms),B=5.128*r*Math.sin(F),S=M+(1.9148*Math.sin(M)+.02*Math.sin(2*M)+.0003*Math.sin(3*M)+102.9372+180)*r,delta=((L-S)%(2*Math.PI)+2*Math.PI)%(2*Math.PI),elong=Math.acos(Math.max(-1,Math.min(1,Math.cos(B)*Math.cos(delta)))),distance=385001-20905*Math.cos(Ms),inc=Math.atan2(149598000*Math.sin(elong),distance-149598000*Math.cos(elong)),fraction=(1+Math.cos(inc))/2,phases=['new_moon','waxing_crescent','first_quarter','waxing_gibbous','full_moon','waning_gibbous','last_quarter','waning_crescent'];return {fraction,phase:phases[Math.round(delta/(Math.PI/4))%8],waxing:delta<Math.PI};}
 const HS_PREF_KEY='homestar-4000.preferences.v1';
@@ -67,7 +67,7 @@ const HS_SYNC_DEFAULT_LOCAL=new Set();
 const hsClone=x=>JSON.parse(JSON.stringify(x));
 const hsEqual=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null);
 const hsRead=k=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch{return null;}};
-const hsNotify=()=>window.dispatchEvent(new Event(HS_PREF_EVENT));
+const hsNotify=()=>{window.dispatchEvent(new Event(HS_PREF_EVENT));hsScheduleMigration();};
 const hsSyncNotify=()=>{window.dispatchEvent(new Event(HS_SYNC_EVENT));for(const card of hsSync.cards||[]){if(card.isConnected)hsViewStatus(card);}};
 const hsGroup=(raw,g)=>({...raw?._links?.[g]?{_hs:raw._links[g]}:{},...Object.fromEntries(HS_SYNC_GROUPS[g][1].flatMap(k=>{const v=HS_SYNC_TOP.has(k)?raw?.[k]:raw?.entities?.[k];return v===undefined?[]:[[k,v]];}))});
 function hsPutGroup(raw,g,value){if(value?._hs)raw._links={...raw._links,[g]:value._hs};else if(raw._links)delete raw._links[g];raw.entities={...(raw.entities||{})};for(const k of HS_SYNC_GROUPS[g][1]){const dest=HS_SYNC_TOP.has(k)?raw:raw.entities;if(hsOwn(value||{},k))dest[k]=hsClone(value[k]);else delete dest[k];}return raw;}
@@ -177,7 +177,8 @@ function hsInventory(){
  value.origin=hsSync.user;
  value.devicesComplete=r?.devicesComplete;
  value.evidence=new Map();
- for(const group of [...Object.values(hsSync.remote),...Object.values(hsSync.local?._links||{})]){
+ for(const g of Object.keys(HS_SYNC_GROUPS)){
+  const group=hsScope(g)==='device'?(g==='bindings'?hsSync.local.hs_base_links:hsSync.local._links?.[g]):hsSync.remote[g];
   const proof=group?._hs||group?.hs_base_links||group;
   if(proof?.origin!==value.origin)continue;
   for(const [id,key] of Object.entries(proof.keys||{})){
@@ -220,8 +221,8 @@ function hsProof(inv,id){
  if(id.startsWith('device:'))return inv.devices[id.slice(7)]?id:null;
  return identitySelect(id,inv,inv.origin).key;
 }
-// Keep first observations separate from saved settings. Only the active
-// installation's original profile is eligible. Never fill a foreign proof.
+// A saved key (including a blocked null) ends legacy lookup for that reference.
+// Old browser observations are migration input only. No new sidecar is written.
 function hsLegacyLinks(group,inv,g,existing,profile=hsSync.profile){
  if(!inv?.enforce||!g||!hsSync.initialized||profile!==hsSync.profile||existing&&existing.origin!==inv.origin)return existing;
  const refs=hsReferences(group,inv);
@@ -229,49 +230,91 @@ function hsLegacyLinks(group,inv,g,existing,profile=hsSync.profile){
  const bucket=hsAccountKey()+'.observed.v1.'+hsScope(g)+'.'+g;
  const cache=hsSync.observed??=new Map();
  if(!cache.has(bucket))cache.set(bucket,hsRead(bucket)||{});
- const saved=cache.get(bucket),keys={...existing?.keys};
+ const saved=cache.get(bucket),keys={...existing?.keys},evidence={...existing?.evidence};
  let changed=false;
+ function record(id,key,kind){
+  keys[id]=key;evidence[id]=kind;changed=true;
+ }
  for(const {ref:{legacy:id}} of refs){
   if(hsOwn(keys,id))continue;
-  if(id.startsWith('area:')){keys[id]='literal';continue;}
-  if(hsOwn(saved,id)){keys[id]=saved[id];continue;}
+  if(id.startsWith('area:')){record(id,'literal','label');continue;}
   if(!inv.complete||!hsSync.ready)continue;
-  if(id.startsWith('device:')){
-   const device=inv.devices[id.slice(7)];
-   if(!device||device.disabled_by||!inv.devicesComplete)continue;
-   keys[id]=id;
-  }else{
-   const row=inv.byId.get(id),state=hsSync.hass.states?.[id];
-   if(!row){
-    // A subsequent occupant of a previously absent address needs review.
-    if(!state&&inv.byId.size){saved[id]=null;changed=true;}
-    continue;
-   }
-   if(inv.ambiguous.has(row.key)||row.disabled||row.hidden)continue;
-   if(!state){hsSync.waitingStates?.add(id);continue;}
-   if(state.entity_id!==id)continue;
-   const display=hsSync.hass.entities?.[id];
-   if(display?.id&&display.id!==row.key.slice(9)||display?.device_id&&display.device_id!==row.deviceId)continue;
-   if(row.deviceId&&(!inv.devicesComplete||!inv.devices[row.deviceId]))continue;
-   // Another binding within this profile can already prove a rename or reuse.
-   const prior=inv.evidence.get(id);
-   if(prior?.size>1||prior?.size===1&&!prior.has(row.key))continue;
-   if(group.timer_options?.alexa){
-    const player=group.timer_options.alexa[id];
-    if(player&&(!row.deviceId||inv.byId.get(player)?.deviceId!==row.deviceId))continue;
-   }
-   keys[id]=row.key;
+  const prior=inv.evidence.get(id);
+  if(hsOwn(saved,id)){
+   const key=saved[id];
+   // Even after a rename, transfer the original observation, never the new occupant.
+   if(!key||prior?.size&&!prior.has(key)||prior?.size>1)record(id,null,'ambiguous');
+   else record(id,key,'inferred');
+   continue;
   }
-  saved[id]=keys[id];changed=true;
+  if(id.startsWith('device:')){
+   if(!inv.devicesComplete)continue;
+   record(id,id,'registry');continue;
+  }
+  const row=inv.byId.get(id),state=hsSync.hass.states?.[id];
+  if(!row){
+   if(inv.byId.size)record(id,null,'ambiguous');
+   continue;
+  }
+  if(!state&&!row.disabled&&!row.hidden){hsSync.waitingStates?.add(id);continue;}
+  if(row.deviceId&&!inv.devicesComplete)continue;
+  const display=hsSync.hass.entities?.[id],player=group.timer_options?.alexa?.[id];
+  if(inv.ambiguous.has(row.key)||state&&state.entity_id!==id||
+     display?.id&&display.id!==row.key.slice(9)||
+     display?.device_id&&display.device_id!==row.deviceId||
+     row.deviceId&&!inv.devices[row.deviceId]||
+     prior?.size>1||prior?.size===1&&!prior.has(row.key)||
+     player&&(!row.deviceId||inv.byId.get(player)?.deviceId!==row.deviceId)){
+   record(id,null,'ambiguous');continue;
+  }
+  // A consistent first sighting cannot prove ownership before tracking began.
+  record(id,row.key,'inferred');
  }
- if(changed)try{localStorage.setItem(bucket,JSON.stringify(saved));}catch{/* Session-only continuity if storage is unavailable. */}
- return {origin:inv.origin,keys};
+ return changed?{...existing,origin:inv.origin,keys,evidence}:existing;
+}
+
+// Persist only identity metadata. Do not save projected IDs, normalize settings,
+// promote browser overrides or copy private device settings to the server.
+function hsMigrateBindings(){
+ if(!hsSync.ready||hsSync.pending||hsSync.loading||hsSync.lastError||!hsSync.registry?.complete)return;
+ const inv=hsInventory();
+ const configs=[...hsSync.cards].filter(c=>c.isConnected).map(c=>c.baseCfg||c.cfg)
+  .filter(c=>c&&hsProfileId(c)===hsSync.profile&&(!c.hs_dashboard_path||!hsDashboardPath()||c.hs_dashboard_path===hsDashboardPath()));
+ if(!configs.length||!inv?.enforce)return;
+ const cfg=configs.find(c=>c.type==='custom:homestar-4000')||configs[0];
+ const raw=hsRaw(cfg),updates=[];
+ for(const g of Object.keys(HS_SYNC_GROUPS)){
+  const base=g==='bindings',field=base?'hs_base_links':'_hs';
+  const original=base?raw.hs_base_links:raw._links?.[g];
+  let links=original;
+  if(base){
+   for(const c of configs)if(!c.hs_dynamic)links=hsLegacyLinks(hsConfigBase(c),inv,g,links);
+  }else links=hsLegacyLinks(hsGroup(raw,g),inv,g,links);
+  if(links===original)continue;
+  if(hsScope(g)==='device'){
+   const old=hsSync.local;
+   hsSync.local=base?{...old,hs_base_links:links}:{...old,_links:{...old._links,[g]:links}};
+   try{hsPersistLocal();}catch{hsSync.local=old;hsStatus('Device identity could not be saved. Check browser storage.');}
+  }else{
+   const expected=hsSync.remote[g]??null;
+   updates.push([g,{...expected,[field]:links},expected]);
+  }
+ }
+ for(const [g,value,expected] of updates){
+  hsSync.remote[g]=value;hsQueue(g,value,expected,true);
+ }
+}
+function hsScheduleMigration(){
+ if(hsSync.migrationScheduled)return;
+ hsSync.migrationScheduled=true;
+ queueMicrotask(()=>{hsSync.migrationScheduled=false;hsMigrateBindings();});
 }
 function hsLookup(inv,id,links){
  const key=links?.origin===inv.origin&&hsOwn(links.keys||{},id)?links.keys[id]:null;
  const area=id.startsWith('area:');
  if(area&&(!key||key==='literal'))return {value:id.slice(5),status:key?'custom label':'review label'};
  if(!key){
+  if(links?.evidence?.[id]==='ambiguous')return {status:'ambiguous'};
   if(!hsSync.registry||!hsSync.initialized||hsSync.waitingStates?.has(id))return {status:'loading'};
   if(!inv.complete||id.startsWith('device:')&&!inv.devicesComplete)return {status:'uncertain'};
   const row=inv.byId.get(id);
@@ -339,7 +382,12 @@ function hsBindGroup(group,g,original){
  if(!refs.length)return group;
  const keys=Object.fromEntries(refs.map(({ref:{legacy:id}})=>[id,hsProof(inv,id)]));
  if(Object.values(keys).includes(null))throw Error('Wait for the device registry and retry.');
- return {...group,_hs:{origin:inv.origin,keys}};
+ const before=hsLegacyLinks(original||{},inv,g,original?._hs),evidence={};
+ for(const [id,key] of Object.entries(keys)){
+  const old=Object.keys(before?.keys||{}).find(k=>before.keys[k]===key);
+  evidence[id]=old?(before.evidence?.[old]||'registry'):'selected';
+ }
+ return {...group,_hs:{origin:inv.origin,keys,evidence}};
 }
 function hsPortable(base,raw,p){
  // Preserve both the raw spelling and its proof, including unavailable rows.
@@ -365,7 +413,8 @@ function hsPortable(base,raw,p){
     }
    }
   }
-  if(Object.keys(keys).length)out._links={...out._links,[g]:{origin:hsInventory().origin,keys}};
+  const evidence={...baseLinks?.evidence,...current?.evidence};
+  if(Object.keys(keys).length)out._links={...out._links,[g]:{origin:inv.origin,keys,evidence}};
  }
  return out;
 }
@@ -402,12 +451,20 @@ function hsReviewButton(card,section){
     const info=hsLookup(inv,id,links);
     return !info.value&&!['loading','uncertain'].includes(info.status);
    });
-   if(!ids.length&&!before)continue;
+   const inferred=all.filter(id=>links?.evidence?.[id]==='inferred'&&hsLookup(inv,id,links).value);
+   if(!ids.length&&!before&&!inferred.length)continue;
    count++;add('h3',label+' · '+hsScope(g));
    const fields=new Map();
-   for(const id of ids){
+   const optional=add('details','');
+   if(inferred.length){
+    const title=document.createElement('summary');
+    title.textContent='Inferred matches ('+inferred.length+') · check if a device was replaced before tracking began';
+    optional.append(title);
+   }else optional.remove();
+   for(const id of [...ids,...inferred]){
     const {value,status}=hsLookup(inv,id,links);
-    const field=add('label',id+' · '+status+(value?' → '+value:''));
+    const field=add('label',id+' · '+(inferred.includes(id)?'inferred · ':'')+status+(value?' → '+value:''));
+    if(inferred.includes(id))optional.append(field);
     field.style.display='block';
     const sel=document.createElement('select');sel.style.cssText='display:block;width:100%;margin-bottom:10px';
     sel.append(new Option('Leave unchanged',''));
@@ -439,12 +496,13 @@ function hsReviewButton(card,section){
     try{
      if(gen!==hsSync.generation||hsSync.pending||!hsSync.ready||!hsEqual(raw,hsRaw(cfg))||hsSync.registry!==registry)throw Error('Settings or registry changed. Reopen review.');
      const keys=links?.origin===inv.origin?{...links.keys}:{};
-     for(const [id,sel] of fields)if(sel.value)keys[id]=sel.value;
-     const next={origin:inv.origin,keys};
+     const evidence=links?.origin===inv.origin?{...links.evidence}:{};
+     for(const [id,sel] of fields)if(sel.value){keys[id]=sel.value;evidence[id]='confirmed';}
+     const next={origin:inv.origin,keys,evidence};
      if(hsEqual(links,next)||![...fields.values()].some(x=>x.value))return;
      const selected=all.map(id=>keys[id]).filter(x=>x&&x!=='literal');
      if(new Set(selected).size!==selected.length)throw Error('Two references point to the same resource. Check your selections.');
-     const value=g==='bindings'?{hs_base_links:next}:{...group,_hs:next};
+     const value=g==='bindings'?{...(hsScope(g)==='shared'?hsSync.remote[g]:{}),hs_base_links:next}:{...group,_hs:next};
      const backup={version:2,profile:hsSync.profile,scope:hsSync.scope,device:hsSync.local,shared:hsSync.remote,preferences:hsPortable(source,raw,hsPrefs(source)),base:hsConfigBase(source)};
      hsDownloadJson('homestar-before-review.json',backup);
      if(localStorage.getItem(key)==null)localStorage.setItem(key,JSON.stringify(backup));
@@ -458,7 +516,7 @@ function hsReviewButton(card,section){
      dialog.close();hsNotify();
     }catch(e){result.textContent=e.message;}
    };
-   if(!ids.length)save.hidden=true;
+   if(!ids.length&&!inferred.length)save.hidden=true;
    const registry=hsSync.registry;
   }
   if(!count)add('p',hsSync.waitingStates?.size||!inv.devicesComplete?'Waiting for source information.':'No saved references need review.');
@@ -769,11 +827,11 @@ const hsSync={profile:'legacy',registry:null,user:null,hass:null,local:{},remote
 const hsAccountKey=()=>hsLocalKey(hsSync.user,hsSync.profile);
 const hsScope=g=>hsSync.scope[g]|| (HS_SYNC_DEFAULT_LOCAL.has(g)?'device':'shared');
 const hsServerKey=g=>hsRemoteKey(hsSync.profile,g);
-function hsRaw(cfg={}){const id=hsProfileId(cfg);if(!hsSync.user)return document.querySelector('home-assistant')?hsProfileSeed(cfg):(hsRead(id==='legacy'?HS_PREF_KEY:HS_PREF_KEY+'.'+id)||hsProfileSeed(cfg));if(id!==hsSync.profile)return hsProfileSeed(cfg);const raw=hsProfileSeed(cfg);for(const g of Object.keys(HS_SYNC_GROUPS)){const local=hsScope(g)==='device',v=local?hsGroup(hsSync.local,g):hsSync.remote[g];if(v&&typeof v==='object'&&(!local||Object.keys(v).length)){if(id==='legacy')hsPutGroup(raw,g,v);else hsMergeGroup(raw,g,v);}}return raw;}
+function hsRaw(cfg={}){const id=hsProfileId(cfg);if(!hsSync.user)return document.querySelector('home-assistant')?hsProfileSeed(cfg):(hsRead(id==='legacy'?HS_PREF_KEY:HS_PREF_KEY+'.'+id)||hsProfileSeed(cfg));if(id!==hsSync.profile)return hsProfileSeed(cfg);const raw=hsProfileSeed(cfg);for(const g of Object.keys(HS_SYNC_GROUPS)){const local=hsScope(g)==='device',v=local?hsGroup(hsSync.local,g):hsSync.remote[g];if(v&&typeof v==='object'&&(!local||Object.keys(v).length)){if(id==='legacy'&&(!v._hs||Object.keys(v).length>1))hsPutGroup(raw,g,v);else hsMergeGroup(raw,g,v);}}return raw;}
 function hsPersistLocal(){localStorage.setItem(hsAccountKey(),JSON.stringify({prefs:hsSync.local,scope:hsSync.scope,migrated:hsSync.migrated===true}));}
 function hsStatus(message){hsSync.status=message;hsSyncNotify();}
 function hsViewStatus(card){if(!hsSync.user||!card?.shadowRoot)return;const status=card.shadowRoot.querySelector('.status');if(!status||card.shadowRoot.querySelector('#hs-sync-status'))return;let node=card.shadowRoot.querySelector('.hs-shared-status');if(!node){node=document.createElement('small');node.className='hs-shared-status';node.setAttribute('role','status');node.style.cssText='display:block;flex-basis:100%;overflow-wrap:anywhere;font-size:12px';status.parentElement.append(node);}node.textContent=hsSync.status;}
-function hsContext(h,card){if(card){hsSync.cards.add(card);queueMicrotask(()=>hsViewStatus(card));}const id=h?.user?.id;if(!id||!h?.callWS)return;const cfg=card?.baseCfg||card?.cfg||{},path=hsDashboardPath();if(cfg.hs_dashboard_path&&path&&cfg.hs_dashboard_path!==path)return;const profile=hsProfileId(cfg);if(hsSync.user===id&&hsSync.profile!==profile&&card?.isConnected&&card.getClientRects?.().length===0&&hsSync.activePath===path)return;if(hsSync.user!==id||hsSync.profile!==profile){if(hsSync.pending&&hsSync.user===id&&hsSync.profile!==profile){hsSync.queue.then(()=>{if(card?.isConnected&&(!cfg.hs_dashboard_path||hsDashboardPath()===cfg.hs_dashboard_path))hsContext(h,card);});return;}hsSync.profile=profile;hsSync.activePath=path;hsSync.generation++;hsSync.lastError=null;hsSync.user=id;hsSync.hass=h;const saved=hsRead(hsAccountKey())||{};hsSync.local=saved.prefs||{};hsSync.scope=saved.scope||{};hsSync.migrated=saved.migrated===true;hsSync.remote={};hsSync.ready=false;hsSync.loading=false;hsSync.pending=0;hsSync.queue=Promise.resolve();hsSync.lastPoll=0;hsSync.dashboardDefault=null;hsSync.dashboards=[];hsSync.registry=null;hsSync.observed=new Map();hsSync.waitingStates=new Set();hsSync.initialized=false;hsSync.retryCount=0;clearTimeout(hsSync.registryRetry);const gen=hsSync.generation;hsLoadRegistry(h,gen);Promise.resolve().then(()=>h.callWS({type:'lovelace/dashboards/list'})).then(rows=>{if(gen!==hsSync.generation||!Array.isArray(rows))return;hsSync.dashboards=rows.filter(x=>hsInternalPath('/'+x.url_path));const homes=hsSync.dashboards.filter(x=>x.icon==='mdi:home-heart');hsSync.dashboardDefault=homes.length===1?homes[0]:null;hsNotify();}).catch(()=>{});hsStatus('Loading your Home Assistant preferences…');hsNotify();hsPull(true);}else{hsSync.hass=h;hsSync.activePath=path;hsPull();
+function hsContext(h,card){if(card){if(!hsSync.cards.has(card))hsScheduleMigration();hsSync.cards.add(card);queueMicrotask(()=>hsViewStatus(card));}const id=h?.user?.id;if(!id||!h?.callWS)return;const cfg=card?.baseCfg||card?.cfg||{},path=hsDashboardPath();if(cfg.hs_dashboard_path&&path&&cfg.hs_dashboard_path!==path)return;const profile=hsProfileId(cfg);if(hsSync.user===id&&hsSync.profile!==profile&&card?.isConnected&&card.getClientRects?.().length===0&&hsSync.activePath===path)return;if(hsSync.user!==id||hsSync.profile!==profile){if(hsSync.pending&&hsSync.user===id&&hsSync.profile!==profile){hsSync.queue.then(()=>{if(card?.isConnected&&(!cfg.hs_dashboard_path||hsDashboardPath()===cfg.hs_dashboard_path))hsContext(h,card);});return;}hsSync.profile=profile;hsSync.activePath=path;hsSync.generation++;hsSync.lastError=null;hsSync.user=id;hsSync.hass=h;const saved=hsRead(hsAccountKey())||{};hsSync.local=saved.prefs||{};hsSync.scope=saved.scope||{};hsSync.migrated=saved.migrated===true;hsSync.remote={};hsSync.ready=false;hsSync.loading=false;hsSync.pending=0;hsSync.queue=Promise.resolve();hsSync.lastPoll=0;hsSync.dashboardDefault=null;hsSync.dashboards=[];hsSync.registry=null;hsSync.observed=new Map();hsSync.waitingStates=new Set();hsSync.initialized=false;hsSync.retryCount=0;clearTimeout(hsSync.registryRetry);const gen=hsSync.generation;hsLoadRegistry(h,gen);Promise.resolve().then(()=>h.callWS({type:'lovelace/dashboards/list'})).then(rows=>{if(gen!==hsSync.generation||!Array.isArray(rows))return;hsSync.dashboards=rows.filter(x=>hsInternalPath('/'+x.url_path));const homes=hsSync.dashboards.filter(x=>x.icon==='mdi:home-heart');hsSync.dashboardDefault=homes.length===1?homes[0]:null;hsNotify();}).catch(()=>{});hsStatus('Loading your Home Assistant preferences…');hsNotify();hsPull(true);}else{hsSync.hass=h;hsSync.activePath=path;hsPull();
  for(const entity of hsSync.waitingStates||[]){
   if(!h.states?.[entity])continue;
   hsSync.waitingStates.delete(entity);
@@ -783,9 +841,14 @@ function hsContext(h,card){if(card){hsSync.cards.add(card);queueMicrotask(()=>hs
   }
  }
  }hsAttach(h,cfg,card);}
-async function hsPull(force=false){if(!hsSync.user||hsSync.loading||hsSync.pending||(!force&&Date.now()-hsSync.lastPoll<30000))return;const gen=hsSync.generation,h=hsSync.hass;hsSync.loading=true;hsSync.lastPoll=Date.now();try{const keys=Object.keys(HS_SYNC_GROUPS),pairs=[];for(let i=0;i<keys.length;i+=5){const batch=await Promise.all(keys.slice(i,i+5).map(async g=>[g,(await h.callWS({type:'frontend/get_user_data',key:hsServerKey(g)}))?.value]));if(gen!==hsSync.generation||hsSync.pending)return;pairs.push(...batch);}if(gen!==hsSync.generation||hsSync.pending)return;const next=Object.fromEntries(pairs.map(([g,v])=>[g,v&&typeof v==='object'&&!Array.isArray(v)?v:null]));const changed=!hsEqual(next,hsSync.remote)||!hsSync.ready;hsSync.remote=next;hsSync.ready=true;hsSync.initialized=true;hsStatus(hsSync.lastError?'Shared save failed; server values reloaded. '+hsSync.lastError:'Shared settings connected • '+(h.user?.name||'current HA user'));if(changed)hsNotify();}catch(e){if(gen===hsSync.generation){hsSync.ready=false;hsStatus('Shared settings unavailable: '+(e.message||e.code||'connection error')+'. Last known settings retained; shared writes paused until reconnected.');}}finally{if(gen===hsSync.generation)hsSync.loading=false;}}
-function hsQueue(g,value,expected){const gen=hsSync.generation,h=hsSync.hass;if(!hsSync.pending)hsSync.lastError=null;hsSync.pending++;hsStatus('Saving shared settings…');hsSync.queue=hsSync.queue.catch(()=>{}).then(async()=>{if(gen!==hsSync.generation)return;try{const actual=(await h.callWS({type:'frontend/get_user_data',key:hsServerKey(g)}))?.value??null;if(!hsEqual(actual,expected)&&!hsEqual(actual,value))throw Error('Changed on another device; reload and reapply this edit');if(gen!==hsSync.generation)return;if(!hsEqual(actual,value))await h.callWS({type:'frontend/set_user_data',key:hsServerKey(g),value});}catch(e){if(gen===hsSync.generation){hsStatus('Shared save failed: '+(e.message||'connection error'));hsSync.failed=true;hsSync.lastError=e.message||'connection error';} }finally{if(gen===hsSync.generation){hsSync.pending--;if(!hsSync.pending){const failed=hsSync.failed;hsSync.failed=false;if(failed){hsSync.ready=false;hsSync.lastPoll=0;hsNotify();}else hsStatus('Shared settings saved to Home Assistant.');hsPull(true);}}}});}
-function hsSetScope(g,scope,cfg){if(hsSync.user&&hsSync.profile!==hsProfileId(cfg))throw Error('Wait for this dashboard profile to connect.');if(!hsSync.user||!hsOwn(HS_SYNC_GROUPS,g)||!['shared','device'].includes(scope)||hsScope(g)===scope)return;if(!hsSync.ready||hsSync.pending)throw Error('Wait for shared settings to finish loading or saving.');const value=hsGroup(hsRaw(cfg),g);if(scope==='device')hsPutGroup(hsSync.local,g,value);else if(hsSync.remote[g]==null){hsSync.remote[g]=value;hsQueue(g,value,null);}hsSync.scope[g]=scope;hsPersistLocal();hsNotify();}
+async function hsPull(force=false){if(!hsSync.user||hsSync.loading||hsSync.pending||(!force&&Date.now()-hsSync.lastPoll<30000))return;const gen=hsSync.generation,h=hsSync.hass;hsSync.loading=true;hsSync.lastPoll=Date.now();try{const keys=Object.keys(HS_SYNC_GROUPS),pairs=[];for(let i=0;i<keys.length;i+=5){const batch=await Promise.all(keys.slice(i,i+5).map(async g=>[g,(await h.callWS({type:'frontend/get_user_data',key:hsServerKey(g)}))?.value]));if(gen!==hsSync.generation||hsSync.pending)return;pairs.push(...batch);}if(gen!==hsSync.generation||hsSync.pending)return;const next=Object.fromEntries(pairs.map(([g,v])=>[g,v&&typeof v==='object'&&!Array.isArray(v)?v:null]));const changed=!hsEqual(next,hsSync.remote)||!hsSync.ready;hsSync.remote=next;hsSync.ready=true;hsSync.initialized=true;hsStatus(hsSync.lastError?'Shared save failed; server values reloaded. '+hsSync.lastError:'Shared settings connected • '+(h.user?.name||'current HA user'));if(changed)hsNotify();}catch(e){if(gen===hsSync.generation){hsSync.ready=false;hsStatus('Shared settings unavailable: '+(e.message||e.code||'connection error')+'. Last known settings retained; shared writes paused until reconnected.');}}finally{if(gen===hsSync.generation){hsSync.loading=false;hsScheduleMigration();}}}
+function hsQueue(g,value,expected,verify=false){const gen=hsSync.generation,h=hsSync.hass;if(!hsSync.pending)hsSync.lastError=null;hsSync.pending++;hsStatus('Saving shared settings…');hsSync.queue=hsSync.queue.catch(()=>{}).then(async()=>{if(gen!==hsSync.generation)return;try{const actual=(await h.callWS({type:'frontend/get_user_data',key:hsServerKey(g)}))?.value??null;if(!hsEqual(actual,expected)&&!hsEqual(actual,value))throw Error('Changed on another device; reload and reapply this edit');if(gen!==hsSync.generation)return;if(!hsEqual(actual,value))await h.callWS({type:'frontend/set_user_data',key:hsServerKey(g),value});
+ if(verify&&gen===hsSync.generation){
+  const saved=await h.callWS({type:'frontend/get_user_data',key:hsServerKey(g)});
+  if(!hsConfigEqual(saved?.value??null,value))throw Error('Registry association was not saved. Reload before using another browser.');
+ }
+ }catch(e){if(gen===hsSync.generation){hsStatus('Shared save failed: '+(e.message||'connection error'));hsSync.failed=true;hsSync.lastError=e.message||'connection error';} }finally{if(gen===hsSync.generation){hsSync.pending--;if(!hsSync.pending){const failed=hsSync.failed;hsSync.failed=false;if(failed){hsSync.ready=false;hsSync.lastPoll=0;hsNotify();}else hsStatus('Shared settings saved to Home Assistant.');hsPull(true);}}}});}
+function hsSetScope(g,scope,cfg){if(hsSync.user&&hsSync.profile!==hsProfileId(cfg))throw Error('Wait for this dashboard profile to connect.');if(!hsSync.user||!hsOwn(HS_SYNC_GROUPS,g)||!['shared','device'].includes(scope)||hsScope(g)===scope)return;if(!hsSync.ready||hsSync.pending)throw Error('Wait for shared settings to finish loading or saving.');const value=hsGroup(hsRaw(cfg),g);if(scope==='device')hsPutGroup(hsSync.local,g,value);else if(hsSync.remote[g]==null){hsSync.remote[g]=value;hsQueue(g,value,null);}hsSync.scope[g]=scope;hsInventoryCache=null;hsPersistLocal();hsNotify();}
 function hsImportLegacy(cfg){if(hsProfileId(cfg)!=='legacy')throw Error('Use Copy settings from another dashboard or restore a backup into this profile.');if(!hsSync.user||!hsSync.ready||hsSync.pending)throw Error('Shared settings must be connected first.');const legacy=hsRead(HS_PREF_KEY);if(!legacy)throw Error('No previous browser settings found.');const conflicts=[];for(const g of Object.keys(HS_SYNC_GROUPS)){const value=hsGroup(legacy,g);if(!Object.keys(value).length)continue;if(hsScope(g)==='device')hsPutGroup(hsSync.local,g,value);else if(hsSync.remote[g]==null){hsSync.remote[g]=value;hsQueue(g,value,null);}else if(!hsEqual(hsSync.remote[g],value))conflicts.push(HS_SYNC_GROUPS[g][0]);}hsSync.migrated=true;hsPersistLocal();hsNotify();return conflicts;}
 // Poll only while the page is visible; the HA server associates data with the authenticated user.
 setInterval(()=>{for(const card of hsSync.cards)if(!card.isConnected)hsSync.cards.delete(card);if(hsSync.cards.size&&document.visibilityState!=='hidden')hsPull();},30000);window.addEventListener('focus',()=>hsPull(true));document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='hidden')hsPull(true);});
@@ -1098,7 +1161,7 @@ function hsSetupTickerPage(card){
   function close(){generation++;clearInterval(timer);timer=null;panel.hidden=true;main.hidden=false;hero.textContent='HomeStar 4000+ Settings';card.sync();}
   card._hsTickerClose=()=>{clearInterval(timer);timer=null;generation++;panel.hidden=true;main.hidden=false;hero.textContent='HomeStar 4000+ Settings';};root.querySelector('#hs-open-ticker').onclick=()=>{const path=hsDashboardPath();if(card.cfg.hs_ticker_view||!path){open();return;}(async()=>{try{const raw=await card._hass.callWS({type:'lovelace/config',url_path:path});if(raw?.strategy?.type==='custom:homestar-4000'||raw?.views?.some(v=>v.path==='ticker-settings'))location.assign('/'+path+'/ticker-settings');else card.status('Use Upgrade dashboard views above to add the dedicated Ticker Settings tab.');}catch(e){card.status('Could not check navigation: '+String(e.message||e));}})();};card._hsTickerOpen=open;root.querySelector('#hs-ticker-master').onchange=e=>mutate(o=>o.enabled=e.target.checked);root.querySelector('#hs-shortcut-enabled').onchange=e=>card.change({shortcut_enabled:e.target.checked});root.querySelector('#ticker-text').addEventListener('input',preview);
 }
-const HS_VERSION='2.4.1';
+const HS_VERSION='2.4.2';
 function hsCompanionVersion(h){const e=Object.values(h?.states||{}).find(x=>x.entity_id?.startsWith('update.')&&(/homestar.*companion/i.test(x.entity_id)||/homestar.*companion/i.test(x.attributes?.friendly_name||''))&&x.attributes?.installed_version);return e?String(e.attributes.installed_version):h?.services?.homestar_companion?'Version unavailable':'Not detected';}
 function hsVersionHeader(card){const node=card.shadowRoot.querySelector('#hs-component-versions');if(node)node.textContent='Dashboard v'+HS_VERSION+' · Companion '+hsCompanionVersion(card._hass);}
 const HS_EXTRA_VIEWS=[['Ticker Settings','ticker-settings','mdi:message-text-clock','homestar-4000-ticker-settings'],['Timers & Alarms','timers','mdi:timer-outline','homestar-4000-timers'],['Timers & Alarms Settings','timer-settings','mdi:timer-cog-outline','homestar-4000-timer-settings'],['Credits','credits','mdi:information-outline','homestar-4000-credits']];
@@ -1476,7 +1539,7 @@ class HomeStarCredits extends HTMLElement {
  disconnectedCallback(){hsDetach(this);window.removeEventListener(HS_PREF_EVENT,this._onCreditsPrefs);}
  renderTheme(){try{this.toggleAttribute('lcars',hsPrefs(this.cfg||{}).theme==='lcars');}catch{}}
  getCardSize(){return 8;}
- render(){this.shadowRoot.innerHTML=`<style>:host{display:block;padding:16px;color:var(--primary-text-color,#eee)}article{max-width:760px;margin:auto;padding:clamp(16px,4vw,40px);border-radius:12px;background:var(--card-background-color,#14234b);border:1px solid var(--divider-color,#5979a5);line-height:1.55}h2,h3{color:var(--primary-color,#a7c9ee)}a{color:var(--link-text-color,#8acaff)}:host([lcars]) article{background:#101010;color:#ffcc99;border:8px solid #cc99cc;border-radius:32px 8px 8px 32px}:host([lcars]) h2,:host([lcars]) h3{color:#ff9966}:host([lcars]) a{color:#99ccff}p{overflow-wrap:anywhere}</style><article><h2>Credits</h2><h3>HomeStar 4000+ · v2.4.1</h3><p>Your home information channel.</p><p><strong>Dan Upshaw</strong> — creator, project lead and design direction. <a href="https://github.com/danupshaw" target="_blank" rel="noopener noreferrer">GitHub</a></p><p><strong>OpenAI ChatGPT</strong> — AI-assisted engineering, design and documentation.</p><h3>Inspiration and special thanks</h3><p><strong>The Weather Channel</strong> — original WeatherStar broadcast system. <a href="https://weather.com" target="_blank" rel="noopener noreferrer">Weather Channel</a></p><p><strong>WeatherStar 4000+ (WS4KP)</strong> — Matt (netbymatt) and contributors; inspiration and optional asset source. <a href="https://github.com/netbymatt/ws4kp" target="_blank" rel="noopener noreferrer">Repository</a></p><p><strong>TWC Classics</strong> — preservation of classic WeatherStar resources. <a href="https://twcclassics.com/downloads.html" target="_blank" rel="noopener noreferrer">Original assets and terms</a></p><p><strong>Nick Smith</strong> — WeatherStar font recreations, as credited by WS4KP.</p><h3>Open source</h3><p>Copyright © 2026 Dan Upshaw. Original software: <a href="https://github.com/danupshaw/HomeStar-4000/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>.</p><p><a href="https://github.com/danupshaw/HomeStar-4000" target="_blank" rel="noopener noreferrer">HomeStar 4000</a> · <a href="https://github.com/danupshaw/HomeStar-4000-Companion" target="_blank" rel="noopener noreferrer">Companion</a> · <a href="https://github.com/danupshaw/HomeStar-4000/blob/main/THIRD-PARTY-NOTICES.md" target="_blank" rel="noopener noreferrer">Asset notices</a></p><p>Independent community project; no affiliation or endorsement implied. Third-party assets are not covered by the HomeStar MIT license and are not bundled.</p></article>`;this.renderTheme();}
+ render(){this.shadowRoot.innerHTML=`<style>:host{display:block;padding:16px;color:var(--primary-text-color,#eee)}article{max-width:760px;margin:auto;padding:clamp(16px,4vw,40px);border-radius:12px;background:var(--card-background-color,#14234b);border:1px solid var(--divider-color,#5979a5);line-height:1.55}h2,h3{color:var(--primary-color,#a7c9ee)}a{color:var(--link-text-color,#8acaff)}:host([lcars]) article{background:#101010;color:#ffcc99;border:8px solid #cc99cc;border-radius:32px 8px 8px 32px}:host([lcars]) h2,:host([lcars]) h3{color:#ff9966}:host([lcars]) a{color:#99ccff}p{overflow-wrap:anywhere}</style><article><h2>Credits</h2><h3>HomeStar 4000+ · v2.4.2</h3><p>Your home information channel.</p><p><strong>Dan Upshaw</strong> — creator, project lead and design direction. <a href="https://github.com/danupshaw" target="_blank" rel="noopener noreferrer">GitHub</a></p><p><strong>OpenAI ChatGPT</strong> — AI-assisted engineering, design and documentation.</p><h3>Inspiration and special thanks</h3><p><strong>The Weather Channel</strong> — original WeatherStar broadcast system. <a href="https://weather.com" target="_blank" rel="noopener noreferrer">Weather Channel</a></p><p><strong>WeatherStar 4000+ (WS4KP)</strong> — Matt (netbymatt) and contributors; inspiration and optional asset source. <a href="https://github.com/netbymatt/ws4kp" target="_blank" rel="noopener noreferrer">Repository</a></p><p><strong>TWC Classics</strong> — preservation of classic WeatherStar resources. <a href="https://twcclassics.com/downloads.html" target="_blank" rel="noopener noreferrer">Original assets and terms</a></p><p><strong>Nick Smith</strong> — WeatherStar font recreations, as credited by WS4KP.</p><h3>Open source</h3><p>Copyright © 2026 Dan Upshaw. Original software: <a href="https://github.com/danupshaw/HomeStar-4000/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>.</p><p><a href="https://github.com/danupshaw/HomeStar-4000" target="_blank" rel="noopener noreferrer">HomeStar 4000</a> · <a href="https://github.com/danupshaw/HomeStar-4000-Companion" target="_blank" rel="noopener noreferrer">Companion</a> · <a href="https://github.com/danupshaw/HomeStar-4000/blob/main/THIRD-PARTY-NOTICES.md" target="_blank" rel="noopener noreferrer">Asset notices</a></p><p>Independent community project; no affiliation or endorsement implied. Third-party assets are not covered by the HomeStar MIT license and are not bundled.</p></article>`;this.renderTheme();}
 }
 if(!customElements.get('homestar-4000-credits'))customElements.define('homestar-4000-credits',HomeStarCredits);
 window.customCards.push({type:'homestar-4000-credits',name:'HomeStar Credits',description:'Project attribution and third-party sources'});
