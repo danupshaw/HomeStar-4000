@@ -79,3 +79,18 @@ Marketplace 2026.12.2 reported HomeStar 2.3.1, Companion 2.1.0 and Alexa Media P
 - Companion development reference tests passed, with 9 timer-engine, 3 runtime, 3 relay and 3 weather asset tests. The asset suite passed outside the command sandbox after the sandboxed process stalled. No Companion changes.
 - Inspected the two tracked screenshots for visibly identifying content. A complete historical and binary metadata audit remains open.
 - No remote CI dispatch, 2.4.0 release, Marketplace upgrade, live migration or physical Echo command test. The release remains gated on safe migration, application lifecycle integration and the corresponding regression coverage.
+
+## 2.4.0 release candidate
+
+The distributed JavaScript has SHA-256 `0f92420c48574adc81da512ef8ff441cd2f4f3d21d110d5e5a7929ec4c37817d`. Local Linux Chromium 92 with Playwright and synthetic HA state passed all 12 suites (smoke, v120 through v170, v200, v200_assets, v210, v220 and v240). The new binding category changed two count expectations. Older Chromium lacked the CSS parent selector used for shortcut alignment. A state class now preserves the geometry. Both count checks and both geometry checks passed on rerun and in the full run.
+
+The upgrade test loads the tagged 2.3.1 resource, populates shared preferences and reloads the candidate in the same browser. It checks the original recovery record, review, theme, camera selection, scope isolation, profile copy, foreign proof rejection, renamed and reused IDs, disabled/unavailable/removed resources, area and ticker changes, and preservation of an unrelated history fixture. This does not exercise a live Recorder database. Timer cases include a simulated targeted request, pause and resume targeting, delayed data, conflicting equal-duration requests, equal deadlines, empty queues, event deduplication, local acknowledgment, page changes, reload, disconnection, uncertain recovery, provider selection and cleanup. Companion was unchanged. Its earlier results were not rerun.
+
+Build comparison, node syntax, 15 kernel assertions, example and resource reference guard and whitespace checks passed. No common private-network URLs, email addresses or credential patterns were found in the shipped JavaScript, modules or example YAML. Tracked preview and icon images have no EXIF entries. Only the plugin resource ships as a release attachment. This review does not certify historical Git objects.
+
+### Live acceptance checklist
+
+- Before publishing, the read-only Marketplace update entity showed installed and latest v2.3.1. Verify the regular release workflow, matching tag, downloaded digest, update dialog version and notes. On a backed-up installation, update in place, reload and review all active scopes. Verify account isolation, original history, registry permissions and existing static and strategy dashboards.
+- Add and rename a test entity. Check the review state when restoring an old backup. Verify mobile scrolling, mixed selection, page transitions, ticker order, sleep and reconnection.
+- On an authorized test speaker, try isolated named and duration-based timers, then distinct simultaneous timers. Preview the exact command and verify the affected timer on Alexa after pause, resume and stop. Verify no other timer changes. Test alarm creation and cancellation, acknowledgment without silence and delayed events. Do not rely on service acceptance as evidence.
+- Remote publication, actual Marketplace installation, iOS and physical device tests are separate from this local report. No live commands, configuration edits or upgrade were performed in these tests.

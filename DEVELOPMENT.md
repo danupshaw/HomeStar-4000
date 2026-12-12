@@ -14,3 +14,7 @@ Run `node tests/identity.mjs`. This is a pure test, not a live HA migration. See
 ## Timer and legacy configuration checks
 
 Run `python tests/v220.py` against the distributed JavaScript to cover structured Alexa queues and existing timer controls with mocked Home Assistant. The older browser suites use `tests/legacy-dashboard.yaml` to exercise populated static dashboards. The distributable `dashboard.example.yaml` uses the installation-neutral strategy. See [timer architecture](docs/TIMER-ARCHITECTURE.md) for dependency boundaries and open release gates.
+
+## Building 2.4.0
+
+Edit the runtime modules in src and the surrounding application in homestar-4000.js. Run `python build.py` to refresh the embedded code. Use `python build.py --check` to detect drift. Ship only homestar-4000.js. Fetch tag v2.3.1 for tests/v240.py, which loads the actual previous resource against a simulated HA account before reloading the candidate. Use the numbered workflow for a single validation and publication gate. It compares the downloaded asset and tagged commit after publication. Record Marketplace observation separately.

@@ -8,12 +8,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: python build.py --check
       - run: node --check homestar-4000.js
       - run: node tests/identity.mjs
       - run: python tests/check_installation_independence.py
@@ -32,3 +35,4 @@ jobs:
       - run: python tests/v200_assets.py
       - run: python tests/v210.py
       - run: python tests/v220.py
+      - run: python tests/v240.py

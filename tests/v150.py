@@ -23,7 +23,7 @@ with sync_playwright() as p:
  page.wait_for_function('hsSync.ready && !hsSync.pending && !!hsSync.dashboardDefault')
  assert page.locator('.hs-shortcut').get_attribute('href')=='/example-home'
  assert page.locator('.hs-shortcut ha-icon').get_attribute('icon')=='mdi:home-heart'
- page.evaluate('show(1);s.shadowRoot.querySelectorAll(".hs-settings-fold").forEach(x=>x.open=true)');assert '22 shared categories' in page.locator('#hs-scope-count').inner_text()
+ page.evaluate('show(1);s.shadowRoot.querySelectorAll(".hs-settings-fold").forEach(x=>x.open=true)');assert '23 shared categories' in page.locator('#hs-scope-count').inner_text()
  assert page.evaluate('s.shadowRoot.querySelectorAll(".section")[s.shadowRoot.querySelectorAll(".section").length-1].querySelector("h2").textContent')=='Settings synchronization'
  page.locator('#hs-scopes select').first.select_option('device');assert '1 device-specific' in page.locator('#hs-scope-count').inner_text()
  assert page.locator('homestar-4000-settings .hs-floating-save').is_visible()

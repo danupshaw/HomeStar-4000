@@ -1,8 +1,17 @@
-# 2.4.0 architecture development
-
-See [Identity architecture](docs/IDENTITY-ARCHITECTURE.md) and [Timer architecture](docs/TIMER-ARCHITECTURE.md). The primary HomeStar application owns timer monitoring. Persistent identity across preference scopes, recoverable migration and timer lifecycle integration remain release gates. Reserve 3.0.0 for a future milestone after live verification.
-
 # HomeStar roadmap
+
+## 2.4.0
+
+Registry-backed preferences, per-group review and recovery, individual timer projection, foreground scheduling, alert reconciliation and guarded speaker requests. See [identity](docs/IDENTITY-ARCHITECTURE.md) and [monitoring](docs/TIMER-ARCHITECTURE.md).
+
+## Next acceptance work
+
+- Verify Marketplace update notes, in-place installation, profile recovery and registry permissions on real HA installations.
+- Check iOS suspension, device renames, delayed Alexa events and English command interpretation on hardware. Preserve evidence of unsupported variants.
+- Evaluate an optional Timer Tiger adapter after that independent project defines its capabilities. Keep built-in monitoring available.
+- Reserve 3.0.0 for a later milestone after live verification. Keep Companion optional.
+
+## Historical milestones
 
 ## v1.9.0 testing candidate — direct-link distribution
 

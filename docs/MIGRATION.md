@@ -12,15 +12,12 @@ Export complete dashboard backup captures dashboard configuration plus effective
 ## Lighting
 Switch fixtures are discovered using visible, non-diagnostic entity names or lighting labels. Device labels alone are used for a single eligible switch, not arbitrary outlets of multi-channel devices. Soft switches, indicators and unrelated appliances are not suggested. In Entities, explicit saved switch selections override automatic discovery; an empty selection means none. Use automatic lighting discovery to return to suggestions. Review fixture membership and room mapping before bulk control. Security floodlights are native light entities and subject to explicit selections/exclusions. No registry changes.
 
-## Timers
-The dedicated Timers view shows active selected timers and optionally paused native timers; Timer Settings controls source selection, presets, slideshow visibility and local estimated expiration alerts. Native actions start, pause/resume, cancel, finish and restart existing HA timer helpers. Finish can trigger automations; destructive/restart actions require confirmation. To use Alexa, select its next-timer timestamp sensor and map the actual Echo media player. Start sends a custom voice command; stop timers is a broad command limited to the selected Echo and requires confirmation. No confirmed Alexa ringing or pause/resume support. Next-timer sensors may show only the next timer on a device. The ticker source can use the same selection or a separate explicit selection. Local alerts are based on countdowns observed on that display; acknowledging does not stop an alarm. No polling or additional backend integration is required.
+## Upgrading to 2.4.0
 
-## Versions
-The Settings header displays the dashboard code version and Companion installed version from Home Assistant's update entity when available. Companion 2.1.0 remains compatible. Do not bump Companion for dashboard-only releases.
+1. Export the full dashboard on the previous version and make a Home Assistant backup. Update the existing Marketplace plugin in place and reload the dashboard. Keep the same dashboard path and user.
+2. Open **Settings → Dashboard configuration & profiles → Review saved references**. Review each category in its active shared or device scope. Match the original selection to a registry entry you recognize. If a device was replaced or a name reused, check its identity in Home Assistant first. Leave uncertain rows unchanged. Select **Keep custom label** for a room name that should stay independent of the area registry.
+3. Confirm one group at a time. Save the downloaded JSON privately. Reopen review to check the result. The recovery button restores the group's original record from this browser after confirmation. Revisit other browsers for local overrides. Resolve unavailable or missing references before editing their group.
+4. Check display order, light membership, camera access, weather sources and timer devices. A full backup restores into an independent profile. Use that path for foreign or legacy data needing review. Preference-only imports with unverified references are refused. Keep the original dashboard until all checks pass.
+5. In **Timers & Alarms**, select devices or individual sources, verify speaker matches and choose visual alerts and paused timer visibility. HomeStar works without Companion. [Monitoring and controls](TIMER-ARCHITECTURE.md) explains what each status means.
 
-
-## 2.4.0 development checkpoint
-
-The identity planning kernel remains a dry run. Existing YAML, shared preferences, browser overrides and profile exports retain their current format. A future migration must back up the complete effective configuration per scope and require historical registry evidence or explicit review before binding legacy entity references. The existing dashboard copy, share and navigation upgrade still use their current workflows.
-
-The development branch adds normalized individual Alexa countdowns and withdraws the broad timer stop control. The preceding timer-control description applies to the released 2.3 series. See [timer architecture](TIMER-ARCHITECTURE.md) for current development behavior.
+The resource upgrade does not write Lovelace YAML, change registry entries, modify HA history or run a live migration. Existing manual dashboard upgrades are separate actions.
