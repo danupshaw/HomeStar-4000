@@ -18,3 +18,7 @@ Run `python tests/v220.py` against the distributed JavaScript to cover structure
 ## Building 2.4.0
 
 Edit the runtime modules in src and the surrounding application in homestar-4000.js. Run `python build.py` to refresh the embedded code. Use `python build.py --check` to detect drift. Ship only homestar-4000.js. Fetch tag v2.3.1 for tests/v240.py, which loads the actual previous resource against a simulated HA account before reloading the candidate. Use the numbered workflow for a single validation and publication gate. It compares the downloaded asset and tagged commit after publication. Record Marketplace observation separately.
+
+### 2.4.1 corrective checks
+
+Fetch v2.3.1 and v2.4.0 before running tests/v241.py. The upgrade must recover readable values, including during a delayed registry response and after a request fails. Check the rendered screens, scoped settings and timing of late state arrival. Preserving stored strings alone is insufficient.

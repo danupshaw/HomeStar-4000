@@ -36,3 +36,4 @@ jobs:
       - run: python tests/v210.py
       - run: python tests/v220.py
       - run: python tests/v240.py
+      - run: python tests/v241.py

@@ -28,6 +28,8 @@ with sync_playwright() as pw:
           const states={[amp]:state(amp,new Date(now+60000).toISOString(),{sorted_all:[row('one'),row('two',120)]}),
             [player]:state(player,'idle'),'camera.old':state('camera.old','idle'),'light.a':state('light.a','on')};
           const entities=Object.fromEntries(Object.keys(states).map((id,i)=>[id,{entity_id:id,id:'r'+i,...(i<2?{platform:'alexa_media',device_id:'sp'}:{})}]));
+          entities['camera.other']={entity_id:'camera.other',id:'r4'};
+          states['camera.other']=state('camera.other','idle');
           const devices={sp:{id:'sp',name:'Example Echo',name_by_user:'Display alias'}};
           const areas={a:{area_id:'a',name:'Example room'}};
           window.h={user:{id:'example-user',is_admin:true},states,entities,devices,areas,config:{time_zone:'UTC'},
@@ -46,17 +48,19 @@ with sync_playwright() as pw:
     boot(True)
     page.evaluate("""async()=>{
       localStorage.setItem('history','[1,2,3]');
-      hsSave({...hsPrefs(cfg),theme:'lcars',entities:{cameras:['camera.old']}},cfg);
+      hsSave({...hsPrefs(cfg),theme:'lcars',entities:{cameras:['camera.old','camera.missing']}},cfg);
       await hsSync.queue;
     }""")
     page.wait_for_function('!hsSync.loading')
     boot()
-    assert page.evaluate("hsPrefs(cfg).theme==='lcars'&&hsPrefs(cfg).entities.cameras[0].startsWith('!unresolved:')")
+    assert page.evaluate("hsPrefs(cfg).theme==='lcars'&&hsPrefs(cfg).entities.cameras[0]==='camera.old'&&hsPrefs(cfg).entities.cameras[1].startsWith('!unresolved:')")
     page.evaluate("""()=>{c.shadowRoot.querySelectorAll('button').forEach(b=>{if(b.textContent==='Review saved references')b.click()})}""")
     review=page.locator('homestar-4000-settings dialog')
-    review.locator('select').first.select_option('registry:r2')
+    assert review.locator('select').count()==1
+    assert 'camera.missing' in review.inner_text()
+    review.locator('select').first.select_option('registry:r4')
     review.get_by_role('button',name='Confirm reviewed selections').first.click()
-    page.wait_for_function("hsPrefs(cfg).entities.cameras[0]==='camera.old'&&!hsSync.loading")
+    page.wait_for_function("hsPrefs(cfg).entities.cameras[1]==='camera.other'&&!hsSync.loading&&!hsSync.pending")
     assert page.evaluate("JSON.parse(localStorage.getItem(hsAccountKey()+'.before-review.cameras.shared')).shared.cameras.cameras[0]==='camera.old'")
     page.evaluate("""async()=>{
       const options=hsTimerOptions({devices:['device:sp'],alerts:true,paused:true,alexa:{[amp]:player}});

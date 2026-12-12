@@ -170,7 +170,7 @@ class HSForeground {
   if(document.hidden||!this.online||this.h.connected===false||this.connection?.connected===false){
    this.gap=true;this.status='Interrupted';return;
   }
-  if((!hsSync.ready&&!this.started)||!hsSync.registry){this.gap=true;this.status='Awaiting refreshed information';return;}
+  if((!hsSync.ready&&!this.started)||!hsSync.registry||this.connection&&(!hsSync.registry.complete||!hsSync.registry.devicesComplete)){this.gap=true;this.status='Awaiting refreshed information';return;}
   this.started=true;
   const h=this.h,o=this.options=hsPrefs(this.cfg).timer_options;
   const selected=new Map(),missing=new Set();

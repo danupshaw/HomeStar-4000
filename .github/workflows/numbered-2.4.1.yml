@@ -1,0 +1,54 @@
+name: Verify and publish 2.4.1 regular release
+on:
+  push:
+    branches: [main]
+    paths: ['release-requests/2.4.1.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: numbered-release-2.4.1
+  cancel-in-progress: false
+jobs:
+  validate:
+    uses: ./.github/workflows/validate.yml
+  publish:
+    needs: validate
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify version and license
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          assert json.loads(pathlib.Path('release-requests/2.4.1.json').read_text()) == {'version':'2.4.1','prerelease':False}
+          assert pathlib.Path('LICENSE').is_file()
+          assert json.loads(pathlib.Path('hacs.json').read_text())['filename']=='homestar-4000.js'
+          assert pathlib.Path('RELEASE-NOTES.md').read_text().split('## Verification')[0].strip() in pathlib.Path('README.md').read_text()
+          s=pathlib.Path('homestar-4000.js').read_text()
+          assert 'v2.4.1 ' in s.splitlines()[0]
+          assert "const HS_VERSION='2.4.1';" in s
+          assert 'HomeStar 4000+ · v2.4.1' in s
+          PY
+      - name: Publish regular numbered release after validation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v2.4.1 >/dev/null 2>&1; then
+            echo 'Release already exists; refusing to overwrite.'
+            exit 1
+          fi
+          gh release create v2.4.1 homestar-4000.js --latest --target "$GITHUB_SHA" --title "HomeStar 4000+ 2.4.1" --notes-file RELEASE-NOTES.md
+      - name: Verify published release, tag and downloaded Marketplace resource
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view v2.4.1 --json tagName,isDraft,isPrerelease,url,assets --jq 'select(.tagName=="v2.4.1" and .isDraft==false and .isPrerelease==false) | .url' | grep '/releases/tag/v2.4.1$'
+          git fetch origin refs/tags/v2.4.1:refs/tags/v2.4.1
+          test "$(git rev-parse v2.4.1^{commit})" = "$GITHUB_SHA"
+          gh release download v2.4.1 --pattern homestar-4000.js --dir "$RUNNER_TEMP/published"
+          cmp homestar-4000.js "$RUNNER_TEMP/published/homestar-4000.js"
+          sha256sum "$RUNNER_TEMP/published/homestar-4000.js"

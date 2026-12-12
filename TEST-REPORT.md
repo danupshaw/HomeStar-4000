@@ -94,3 +94,13 @@ Build comparison, node syntax, 15 kernel assertions, example and resource refere
 - Add and rename a test entity. Check the review state when restoring an old backup. Verify mobile scrolling, mixed selection, page transitions, ticker order, sleep and reconnection.
 - On an authorized test speaker, try isolated named and duration-based timers, then distinct simultaneous timers. Preview the exact command and verify the affected timer on Alexa after pause, resume and stop. Verify no other timer changes. Test alarm creation and cancellation, acknowledgment without silence and delayed events. Do not rely on service acceptance as evidence.
 - Remote publication, actual Marketplace installation, iOS and physical device tests are separate from this local report. No live commands, configuration edits or upgrade were performed in these tests.
+
+## 2.4.1 corrective release
+
+Local Linux Chromium 92 and Playwright passed all 13 browser suites, including the existing 12 suites and v241. The v240 review case now contains both a recoverable selection and a missing reference. The original assertion that an intact camera should fail to resolve was a regression in the test itself.
+
+The new test loads tagged 2.3.1 against a populated synthetic account. One path upgrades directly. The other reproduces lost readings and visible internal markers with the published 2.4.0 file before loading 2.4.1. Both verify actual climate, room, humidity, weather, fan, media, lighting, camera, security, calendar, timer, alarm and ticker results. It checks browser overrides, shared settings, aliases, group members and exclusions, no preference writes, registry retry, delayed states, chained renames, ID reuse and removal. Monitor status initially went blank on rerender. Updating it synchronously fixed the failing assertion. Expansion, disclaimer placement, empty and populated alerts, and widths of 390, 768 and 1280 pixels passed.
+
+All 15 identity assertions, syntax, embedded module comparison, installation-reference guard, release version and summary checks and Git whitespace checks passed. The JavaScript SHA-256 is `d1effd5d5761aa5946e82e924d8b3addb1b39d74b335831806408d8f95b291a9`.
+
+The browser tests supply HA state and registry responses. Actual installation, recovery on the original profile, replaced hardware before first observation, native iOS layout and the Marketplace update dialog require live acceptance. No Companion release, live preference change or physical device action is part of this correction.

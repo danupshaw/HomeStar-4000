@@ -64,7 +64,7 @@ with sync_playwright() as pw:
     assert page.evaluate("calls[0]")==['timer','start',{'entity_id':'timer.idle','duration':'00:04:00'}]
     assert page.evaluate("calls[1]")==['media_player','play_media',{'entity_id':'media_player.echo','media_content_type':'custom','media_content_id':'set a timer for 7 minutes called Tea'}]
     page.evaluate("show(1)")
-    assert 'Dashboard v2.4.0' in page.locator('homestar-4000-settings #hs-component-versions').inner_text()
+    assert 'Dashboard v2.4.1' in page.locator('homestar-4000-settings #hs-component-versions').inner_text()
     assert 'Companion v2.1.0' in page.locator('homestar-4000-settings #hs-component-versions').inner_text()
     assert page.locator('homestar-4000-settings').get_by_text('About HomeStar / Credits',exact=True).count()==0
     page.evaluate("show(2)")

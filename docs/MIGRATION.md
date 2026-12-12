@@ -12,12 +12,12 @@ Export complete dashboard backup captures dashboard configuration plus effective
 ## Lighting
 Switch fixtures are discovered using visible, non-diagnostic entity names or lighting labels. Device labels alone are used for a single eligible switch, not arbitrary outlets of multi-channel devices. Soft switches, indicators and unrelated appliances are not suggested. In Entities, explicit saved switch selections override automatic discovery; an empty selection means none. Use automatic lighting discovery to return to suggestions. Review fixture membership and room mapping before bulk control. Security floodlights are native light entities and subject to explicit selections/exclusions. No registry changes.
 
-## Upgrading to 2.4.0
+## Upgrading to 2.4.1
 
-1. Export the full dashboard on the previous version and make a Home Assistant backup. Update the existing Marketplace plugin in place and reload the dashboard. Keep the same dashboard path and user.
-2. Open **Settings → Dashboard configuration & profiles → Review saved references**. Review each category in its active shared or device scope. Match the original selection to a registry entry you recognize. If a device was replaced or a name reused, check its identity in Home Assistant first. Leave uncertain rows unchanged. Select **Keep custom label** for a room name that should stay independent of the area registry.
-3. Confirm one group at a time. Save the downloaded JSON privately. Reopen review to check the result. The recovery button restores the group's original record from this browser after confirmation. Revisit other browsers for local overrides. Resolve unavailable or missing references before editing their group.
-4. Check display order, light membership, camera access, weather sources and timer devices. A full backup restores into an independent profile. Use that path for foreign or legacy data needing review. Preference-only imports with unverified references are refused. Keep the original dashboard until all checks pass.
-5. In **Timers & Alarms**, select devices or individual sources, verify speaker matches and choose visual alerts and paused timer visibility. HomeStar works without Companion. [Monitoring and controls](TIMER-ARCHITECTURE.md) explains what each status means.
+1. Keep a backup. Update the existing Marketplace plugin in place. Reload the dashboard on each display with its existing user, browser and profile. Leave site data intact.
+2. Allow registry and preference loading to finish. Check the temperature, fan status, Now Playing, weather and previously selected timer sources. A stopped player or idle fan can still report a valid state.
+3. Check **Settings → Dashboard configuration & profiles → Review saved references** if a source remains missing. Confirm only entries you recognize. If the registry is unavailable, reconnect before making changes. A source reporting unavailable can retain its correct identity.
+4. Confirm a group only after checking its mappings. Keep the downloaded recovery file private. Original group recovery remains available on the browser that saved it. A full dashboard restore creates an independent profile. Foreign registry proofs require review.
+5. In **Timers & Alarms Settings**, expand **Timer Monitor** for the current status, source count and [monitoring limitations](TIMER-ARCHITECTURE.md).
 
-The resource upgrade does not write Lovelace YAML, change registry entries, modify HA history or run a live migration. Existing manual dashboard upgrades are separate actions.
+The correction reads the original configuration and records first observations separately in the browser. It leaves existing backups, YAML, synchronized selections and Home Assistant history in place. A 2.4.0 display failure alone does not require restoring a backup. If a source was replaced before its first registry observation, check that it is the intended device before using controls.

@@ -2,6 +2,8 @@
 
 The Marketplace plugin ships as one JavaScript resource. HomeStar tracks deadlines while a dashboard is running. It needs neither Companion nor a separate monitoring service. Companion supplies optional sports and weather features. Browser suspension, loss of connectivity and closure can interrupt HomeStar without stopping Alexa. Never rely on this display for an unattended alarm.
 
+The expandable **Timer Monitor** in Timers & Alarms Settings shows the monitoring status and selected source count. The rotating page and timer creation form omit the explanatory text. The alert container appears only while notices are queued.
+
 ## Observation and recovery
 
 The active user and dashboard profile share one foreground monitor across internal views. A short detach delay bridges page transitions. Registry and event subscriptions, reconnect handlers and scheduled callbacks are released on disposal. The monitor schedules absolute deadlines and a local 30-second continuity check. Existing Home Assistant state changes drive the projection. The deadline check issues no provider poll.
